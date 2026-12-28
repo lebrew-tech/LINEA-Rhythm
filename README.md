@@ -1,6 +1,14 @@
 # LEBREW · LINEA RHYTHM
 
-在 Windows 上双击 **start_game.bat** 启动本地服务，即可试听全部内置曲目，连接 Linea 后可演奏。直接用 `file://` 打开 `index.html` 时，浏览器会拦截内置 MP3 的加载，仍可拖入本地音频试听和自动制谱。
+<p>
+  <a href="https://lebrew-tech.github.io/LINEA-Rhythm/">
+    <img src="assets/play-button.svg" width="280" height="50" alt="一键进入 · 立即在线游玩">
+  </a>
+</p>
+
+在线地址：[https://lebrew-tech.github.io/LINEA-Rhythm/](https://lebrew-tech.github.io/LINEA-Rhythm/)（桌面 Chrome / Edge 支持 USB 与蓝牙，手机 Android Chrome 支持蓝牙 + 竖落）。
+
+在 Windows 上双击 **start_game.bat** 也可启动本地离线服务，试听全部内置曲目，连接 Linea 后可演奏。直接用 `file://` 打开 `index.html` 时，浏览器会拦截内置 MP3 的加载，仍可拖入本地音频试听和自动制谱。
 
 启动器使用已安装的 Python 3 和默认浏览器，默认地址为 `http://127.0.0.1:8765/index.html`。请使用桌面版 Chrome 或 Edge。游戏运行期间保留命令窗口，退出后按 Ctrl+C 停止服务。音乐和图形均从本机读取，无需联网。
 

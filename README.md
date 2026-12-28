@@ -1,29 +1,27 @@
 # LEBREW · LINEA RHYTHM
 
-> **在线游玩（GitHub Pages）**：使用 Chrome / Edge 直接打开 **[https://lebrew-tech.github.io/LINEA-Rhythm/](https://lebrew-tech.github.io/LINEA-Rhythm/)**，支持 **USB 数据线 + 蓝牙（BLE）双模**连接与**横轨 / 竖落**一键切换（HTTPS 原生支持 Web Serial 与 Web Bluetooth，电脑端与支持 Web Bluetooth 的手机浏览器如 Android Chrome 均可免装即玩）。
-
 在 Windows 上双击 **start_game.bat** 启动本地服务，即可试听全部内置曲目，连接 Linea 后可演奏。直接用 `file://` 打开 `index.html` 时，浏览器会拦截内置 MP3 的加载，仍可拖入本地音频试听和自动制谱。
 
 启动器使用已安装的 Python 3 和默认浏览器，默认地址为 `http://127.0.0.1:8765/index.html`。请使用桌面版 Chrome 或 Edge。游戏运行期间保留命令窗口，退出后按 Ctrl+C 停止服务。音乐和图形均从本机读取，无需联网。
 
 ## 内置曲目
 
-10 首全长原曲共约 25 分 47 秒，包含 6,562 个音符和 153 个障碍。双轨谱面参考 Muse Dash 的 Lv.3–Lv.10+ 难度曲线设计，从《复古放克》Lv.3 到《激光满压》Lv.10，每秒平均音符数从 2.39 逐曲升到 6.48，默认流速随星级提高。
+10 首全长原曲共约 32 分 50 秒，包含 8,888 个音符和 154 个障碍。双轨谱面从《微光碎拍》Lv.3 到《极繁暴走》Lv.10，每秒平均音符数从 2.39 逐曲升到 6.82，默认流速随星级提高。
 
 点击「试听」从头播放，再点一次可取消加载或停止播放。切歌会停止试听。浏览器按需解码，最多缓存 3 首内置曲，本地导入的曲目单独保留。
 
 | 序号 | 曲名 | 原名 | 难度 | 时长 | BPM | 音符 | 障碍 | 舞台 |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| 01 | 复古放克 | Funkorama | ★ 简单 Lv.3 | 03:21 | 101 | 482 | 8 | V60 手冲 |
-| 02 | 咖啡电音 | Electro Cabello | ★ 简单 Lv.4 | 03:10 | 117 | 558 | 10 | 双臂天平 |
-| 03 | 像素革命 | Voxel Revolution | ★★ 轻快 Lv.5 | 02:09 | 122 | 444 | 12 | PG1353D 双轴 |
-| 04 | 红轴律动 | Werq | ★★ 轻快 Lv.6 | 02:42 | 125 | 595 | 14 | PG1353D 双轴 |
-| 05 | 微光脉冲 | Blippy Trance | ★★★ 普通 Lv.6 | 02:00 | 100 | 496 | 14 | 双臂天平 |
-| 06 | 午夜驰骋 | Midnight Drive | ★★★ 普通 Lv.7 | 03:23 | 160.365 | 951 | 19 | V60 手冲 |
-| 07 | 衔尾蛇 | Ouroboros | ★★★★ 困难 Lv.8 | 02:41 | 107 | 805 | 20 | PG1353D 双轴 |
-| 08 | 赛博月光 | Cyberpunk Moonlight Sonata | ★★★★ 困难 Lv.9 | 01:56 | 144 | 616 | 18 | PG1353D 双轴 |
-| 09 | 像素魔王 | Retro Game Level 3 | ★★★★★ 魔王 Lv.9+ | 01:21 | 105.5 | 458 | 13 | 9 BAR 压力表 |
-| 10 | 激光满压 | Neon Laser Horizon | ★★★★★ 魔王 Lv.10 | 02:58 | 160 | 1157 | 25 | 9 BAR 压力表 |
+| 01 | 微光碎拍 | Simple Things | ★ 简单 Lv.3 | 03:20 | 122 | 480 | 7 | V60 手冲 |
+| 02 | 跃升律动 | Elevate | ★ 简单 Lv.4 | 02:41 | 174 | 455 | 9 | 双臂天平 |
+| 03 | 深海掌控 | Control | ★★ 轻快 Lv.5 | 03:26 | 128 | 693 | 12 | PG1353D 双轴 |
+| 04 | 黑钻碎拍 | Black Diamond | ★★ 轻快 Lv.6 | 03:21 | 143 | 750 | 13 | PG1353D 双轴 |
+| 05 | 释压电音 | Just Release Me | ★★★ 普通 Lv.6 | 03:54 | 120 | 980 | 16 | 双臂天平 |
+| 06 | 液态烈焰 | Liquid Flame | ★★★ 普通 Lv.7 | 03:42 | 125 | 1045 | 17 | V60 手冲 |
+| 07 | 霓虹超频 | Action Synth | ★★★★ 困难 Lv.8 | 02:44 | 140 | 837 | 16 | PG1353D 双轴 |
+| 08 | 第九深渊 | The 9th Circle | ★★★★ 困难 Lv.9 | 02:50 | 180 | 978 | 20 | PG1353D 双轴 |
+| 09 | 赛博指套 | Music To Wear Fingerless Gloves To | ★★★★★ 魔王 Lv.9+ | 03:43 | 140 | 1415 | 21 | 9 BAR 压力表 |
+| 10 | 极繁暴走 | Maximalism | ★★★★★ 魔王 Lv.10 | 03:04 | 180 | 1255 | 23 | 9 BAR 压力表 |
 
 时长与游戏一致，显示到整秒。表中列出谱面使用的精确 BPM，选歌页和舞台显示四舍五入后的整数。
 
@@ -33,16 +31,24 @@
 
 | 原曲 | 作者 | 官方来源 | 许可 |
 | --- | --- | --- | --- |
-| Funkorama | Kevin MacLeod (incompetech.com) | [USUAN1100234](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100234) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| Electro Cabello | Kevin MacLeod (incompetech.com) | [USUAN1400048](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400048) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| Voxel Revolution | Kevin MacLeod (incompetech.com) | [USUAN2000025](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN2000025) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| Werq | Kevin MacLeod (incompetech.com) | [USUAN1800005](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1800005) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| Blippy Trance | Kevin MacLeod (incompetech.com) | [USUAN1900015](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1900015) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| Midnight Drive | congusbongus | [OpenGameArt](https://opengameart.org/content/midnight-drive) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| Ouroboros | Kevin MacLeod (incompetech.com) | [USUAN1400006](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400006) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| Cyberpunk Moonlight Sonata | Joth | [OpenGameArt](https://opengameart.org/content/cyberpunk-moonlight-sonata) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| Neon Laser Horizon | Kevin MacLeod (incompetech.com) | [USUAN2000023](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN2000023) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| Retro Game Music Pack – Level 3 | Juhani Junkala | [OpenGameArt · 5 Chiptunes (Action)](https://opengameart.org/content/5-chiptunes-action) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Simple Things | Sappheiros | [SoundCloud](https://soundcloud.com/sappheirosmusic/simple-things) | [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/) |
+| Elevate | Fupi | [OpenGameArt](https://opengameart.org/content/elevate-instrument-tracks) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Control | Of Far Different Nature | [OpenGameArt](https://opengameart.org/content/escape-album-14-tracks-deep-massive) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Black Diamond | Joth | [OpenGameArt](https://opengameart.org/content/black-diamond) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Just Release Me | Punch Deck | [SoundCloud](https://soundcloud.com/punch-deck/just-release-me) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| Liquid Flame | glitchart（混音）、Of Far Different Nature（[Liquid Flame](https://opengameart.org/content/liquid-flame)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)）、tricksntraps（[Currents](https://opengameart.org/content/t-t-free-cyberpunk-pack)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)）、Snabisch（[No Without my Dice](https://opengameart.org/content/no-without-my-dice)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）、PetterTheSturgeon（[Digital slash](https://opengameart.org/content/digital-slash)，[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)）、DavidKBD（[Cosmic Pack 05 - Stellar Confrontation variation 5](https://davidkbd.itch.io/cosmic-journey-space-themed-music-pack)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)） | [OpenGameArt](https://opengameart.org/content/liquid-flame-of-far-different-nature-tricksntraps-snabisch-davidbkd) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Action Synth | PetterTheSturgeon | [OpenGameArt](https://opengameart.org/content/action-synth-track) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| The 9th Circle | Joth | [OpenGameArt](https://opengameart.org/content/the-9th-circle) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Music To Wear Fingerless Gloves To | Punch Deck | [SoundCloud](https://soundcloud.com/punch-deck/music-to-wear-fingerless-gloves-to) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| Maximalism | Punch Deck | [SoundCloud](https://soundcloud.com/punch-deck/maximalism) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+
+《Liquid Flame》由 [glitchart](https://opengameart.org/content/liquid-flame-of-far-different-nature-tricksntraps-snabisch-davidbkd) 混音，使用了以下作品。
+
+- Of Far Different Nature（[Liquid Flame](https://opengameart.org/content/liquid-flame)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)）
+- tricksntraps（[Currents](https://opengameart.org/content/t-t-free-cyberpunk-pack)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)）
+- Snabisch（[No Without my Dice](https://opengameart.org/content/no-without-my-dice)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）
+- PetterTheSturgeon（[Digital slash](https://opengameart.org/content/digital-slash)，[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)）
+- DavidKBD（[Cosmic Pack 05 - Stellar Confrontation variation 5](https://davidkbd.itch.io/cosmic-journey-space-themed-music-pack)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）
 
 ## 连接 Linea（USB / 蓝牙双模）
 

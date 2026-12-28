@@ -5,6 +5,19 @@
   const READ_INFO = 0x34, KEY_EVENT = 0x3a, MODE = 0x43, EDGE = 0x44;
   const MAX_PAYLOAD = 256;
 
+  const MAX_BLE_FRAME = 272;
+  const service = '7e1b0001-6d2a-4a9b-b3c1-5343414c4531';
+  const BLE = {
+    service,
+    write: '7e1b0004-6d2a-4a9b-b3c1-5343414c4531',
+    notify: '7e1b0005-6d2a-4a9b-b3c1-5343414c4531',
+    // user_ble_advertise alternates the scale UUID and the complete name in the primary packet.
+    options: {
+      filters: [{ services: [service] }, { namePrefix: 'LEBREW-Linea-' }],
+      optionalServices: [service]
+    }
+  };
+
   const uint = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
   const bytes = data => ArrayBuffer.isView(data)
     ? new Uint8Array(data.buffer, data.byteOffset, data.byteLength)
@@ -109,6 +122,64 @@
     return result;
   }
 
+  // ATT MTU 23 leaves 20 bytes per write, including the one-byte Prod header.
+  function fragment(frame, packetBytes = 20) {
+    const data = bytes(frame);
+    const size = packetBytes - 1;
+    if (!uint(packetBytes, 512) || size < 1 || !data.length ||
+        data.length > MAX_BLE_FRAME || data.length > 128 * size) {
+      throw new RangeError('无效的蓝牙分片长度');
+    }
+    const packets = [];
+    for (let pos = 0; pos < data.length; pos += size) {
+      const piece = data.subarray(pos, pos + size);
+      const packet = new Uint8Array(piece.length + 1);
+      packet[0] = (packets.length & 0x7f) | (pos + size >= data.length ? 0x80 : 0);
+      packet.set(piece, 1);
+      packets.push(packet);
+    }
+    return packets;
+  }
+
+  function isTelemetry(data) {
+    const b = bytes(data);
+    return b.length === 30 && b[0] === 0xaa && b[1] === 0x55 && b[28] === 13 && b[29] === 10;
+  }
+
+  class BleParser {
+    constructor({ onTelemetry } = {}) {
+      this.onTelemetry = onTelemetry;
+    }
+
+    frame = new Uint8Array(MAX_BLE_FRAME);
+    next = 0;
+    length = 0;
+    lastMs = 0;
+
+    push(chunk, now = performance.now()) {
+      const packet = bytes(chunk);
+      const index = packet[0] & 0x7f;
+      if (!index) this.next = this.length = 0;
+      if (packet.length < 2 || index !== this.next || (index && now - this.lastMs > 2000) ||
+          this.length + packet.length - 1 > this.frame.length) {
+        this.next = this.length = 0;
+        return null;
+      }
+      this.frame.set(packet.subarray(1), this.length);
+      this.length += packet.length - 1;
+      this.next++;
+      this.lastMs = now;
+      if (!(packet[0] & 0x80)) return null;
+      const frame = this.frame.subarray(0, this.length);
+      this.next = this.length = 0;
+      if (isTelemetry(frame)) {
+        this.onTelemetry?.(frame.slice());
+        return null;
+      }
+      return frame[0] === 0xc3 && frame[1] === 0x3d ? decode(frame) : null;
+    }
+  }
+
   class SerialParser {
     tail = new Uint8Array();
 
@@ -198,7 +269,7 @@
   }
 
   const api = { READ_INFO, KEY_EVENT, MODE, EDGE, crc32, encode, mode, readInfo, decodeInfo,
-    decode, SerialParser, Clock };
+    decode, SerialParser, Clock, BLE, fragment, isTelemetry, BleParser };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else globalThis.RhythmProtocol = api;
 })();

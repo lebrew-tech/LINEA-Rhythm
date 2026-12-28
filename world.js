@@ -195,11 +195,27 @@
       for(let i=0;bits&&i<16;i++,bits>>>=1)if(bits&1)c.fillRect(15-i,j,dot,dot);
     }
   }
+  function anchor(s){
+    const {w,k}=s;
+    if(!s.vertical){
+      const d=min(1,w*.26/272);
+      return {instX:w*.8-66*d,instY:222,oledX:w*.8+80*d,oledY:222,d};
+    }
+    const wingLeft=w/2+168*k,wingW=w-wingLeft-24,cx=wingLeft+wingW/2;
+    if(wingW>=290){
+      const d=min(1,wingW/295);
+      return {instX:cx-66*d,instY:330,oledX:cx+80*d,oledY:330,d};
+    }
+    if(wingW>=120)return {instX:cx,instY:265,oledX:cx,oledY:365,d:min(.72,wingW/180)};
+    return null;
+  }
   function instrument(c,s){
-    const {r,w,song,dt,bins,pulse,power,special,t,reduced,mash,heat,pos,hit}=s;
-    const d=min(1,w*.26/272),scale=c.canvas.height/900;
+    const a=anchor(s);
+    if(!a)return;
+    const {r,song,dt,bins,pulse,power,special,t,reduced,mash,heat,pos,hit}=s;
+    const {d}=a,scale=c.canvas.height/900;
     const drive=reduced?0:min(1,max(power,section(song,t))*(.5+.08*heat+.3*pulse+(bins?bins[2]/1024:0)));
-    c.globalAlpha=mash?.26:1;c.translate(w*.8-66*d,222);c.scale(d,d);
+    c.globalAlpha=mash?.26:1;c.translate(a.instX,a.instY);c.scale(d,d);
     c.lineWidth=2;c.lineJoin='round';
     const dev=song.device||song.id;
     if(dev==='pour')pour(c,s,drive);
@@ -217,11 +233,12 @@
       if(rush)pressure(c,s,drive,m.pos);
       else balance(c,s,m.pos);
     }
-    matrix(c,s,(w*.8+80*d)*scale,222*scale,d*scale);
+    matrix(c,s,a.oledX*(s.sx??scale),a.oledY*(s.sy??scale),d*(s.sy??scale));
   }
 
   // The stage always spans 900 logical pixels vertically, regardless of viewport width.
   let normalSky,feverSky;
+  let vFeverSky,vFeverW=0;
   function sky(c,top,middle,bottom){
     const g=c.createLinearGradient(0,0,0,900);
     g.addColorStop(0,top);g.addColorStop(.5,middle);g.addColorStop(1,bottom);
@@ -230,7 +247,7 @@
   // Leave clear bands for the HUD, judgement, progress dots and song title.
   const warpY=[23,674,34,682,45,699,118,710,128,743,248,753,256,764,265,778,272,788];
   function energy(c,s){
-    const {w,k,r,t,song,colors,fever,power,hit}=s;
+    const {w,k,r,t,song,colors,fever,power,hit,vertical}=s;
     const age=t-(r.feverFlashAt??-Infinity);
     c.globalCompositeOperation='lighter';
     if(age>=0&&age<.55){
@@ -238,26 +255,41 @@
       c.globalAlpha=(1-p)**2;
       for(let i=0;i<3;i++){
         c.strokeStyle=i===2?white:colors[i];c.lineWidth=(i===2?2:5)*k;
-        c.beginPath();c.arc(w*.5,468,radius+(i===2?0:i?7:-7)*k,0,tau);c.stroke();
+        c.beginPath();c.arc(w*.5,vertical?420:468,radius+(i===2?0:i?7:-7)*k,0,tau);c.stroke();
       }
-      c.fillStyle=colors[0];c.fillRect(0,0,w,12);
-      c.fillStyle=colors[1];c.fillRect(0,888,w,12);
-      c.fillStyle=white;c.fillRect(0,0,w,3);c.fillRect(0,897,w,3);
+      if(vertical){
+        c.fillStyle=colors[0];c.fillRect(0,0,12,900);
+        c.fillStyle=colors[1];c.fillRect(w-12,0,12,900);
+        c.fillStyle=white;c.fillRect(0,0,3,900);c.fillRect(w-3,0,3,900);
+      }else{
+        c.fillStyle=colors[0];c.fillRect(0,0,w,12);
+        c.fillStyle=colors[1];c.fillRect(0,888,w,12);
+        c.fillStyle=white;c.fillRect(0,0,w,3);c.fillRect(0,897,w,3);
+      }
     }
     if(fever){
       c.globalAlpha=.42*power;
-      for(let i=0;i<warpY.length;i++){
+      if(vertical){
+        const outerSpan=w/2-195*k-14;
+        if(outerSpan>=30)for(let i=0;i<18;i++){
+          const l=i%2,offset=14+(i*37%101)/101*(outerSpan-2),x=l?w-offset-2:offset;
+          const y=(((t*1600+i*577)%1110)+1110)%1110-210,length=72+i*37%136;
+          c.fillStyle=colors[l];c.fillRect(x,y,2,length);
+          c.fillStyle=white;c.fillRect(x,y+length*.67,1,length*.33);
+        }
+      }else for(let i=0;i<warpY.length;i++){
         const l=i%2,y=warpY[i];
         const x=w-(t*1600+i*577)%(w+210),length=72+i*37%136;
         c.fillStyle=colors[l];c.fillRect(x,y,length,2);
         c.fillStyle=white;c.fillRect(x,y,length*.33,1);
       }
     }
-    if((song.device||song.id)==='switch'&&globalThis.Targets?.glow){
-      const d=min(1,w*.26/272),baseX=w*.8-66*d,mAlpha=s.mash?.26:1;
+    const a=(song.device||song.id)==='switch'&&globalThis.Targets?.glow&&anchor(s);
+    if(a){
+      const {d}=a,mAlpha=s.mash?.26:1;
       const {sx=1,sy=1}=s;
       for(let l=0;l<2;l++){
-        const x=baseX+(l?31:-31)*d,y=222+(l?14:-14)*d+6*d;
+        const x=a.instX+(l?31:-31)*d,y=a.instY+(l?14:-14)*d+6*d;
         const travel=min(1,max(0,(s.pos[l]+s.special*3.5)/6));
         const flash=hit[l]<.18?1-hit[l]/.18:0;
         // Project each halo onto the switch base. At full press 20 + 36 × .84 < 51.
@@ -269,22 +301,38 @@
     c.globalCompositeOperation='source-over';c.globalAlpha=1;
   }
   window.drawWorld=function drawWorld(c,s){
-    const {w,px,target,r,t,fever,reduced,preview}=s;
+    const {w,px,target,r,t,fever,reduced,preview,vertical,hitLine,k}=s;
     normalSky??=sky(c,'#07080E','#0D0E16','#07080E');
     feverSky??=sky(c,'#140B24','#0B0C14','#1B1108');
-    c.globalAlpha=1;c.fillStyle=fever?feverSky:normalSky;c.fillRect(0,0,w,900);
+    if(vertical&&fever&&vFeverW!==w){
+      vFeverSky=c.createLinearGradient(0,0,w,0);
+      vFeverSky.addColorStop(0,'#140B24');vFeverSky.addColorStop(.35,'#0B0C14');
+      vFeverSky.addColorStop(.65,'#0B0C14');vFeverSky.addColorStop(1,'#1B1108');
+      vFeverW=w;
+    }
+    c.globalAlpha=1;c.fillStyle=fever?(vertical?vFeverSky:feverSky):normalSky;c.fillRect(0,0,w,900);
     if(!r&&!preview)return;
     c.save();
     c.fillStyle='#fff';
     if(r){
       const step=r.beat*px,off=s.offset||0;
       c.globalAlpha=.024;
-      for(let x=(((target-(t-off)*px)%step)+step)%step-step;x<w;x+=step){
-        c.fillRect(x,0,1,900);
-        for(let j=1;j<=3;j++)c.fillRect(x+step*j/4,290,.9,360);
+      if(vertical){
+        const left=w/2-162*k,span=324*k;
+        for(let y=(((hitLine+(t-off)*px)%step)+step)%step-step;y<900;y+=step){
+          c.fillRect(left,y,span,1);
+          for(let j=1;j<=3;j++)c.fillRect(left,y+step*j/4,span,.9);
+        }
+        c.globalAlpha=.1;
+        for(let y=(((hitLine+t*px)%16)+16)%16;y<900;y+=16)c.fillRect(w/2-.75,y,1.5,1.5);
+      }else{
+        for(let x=(((target-(t-off)*px)%step)+step)%step-step;x<w;x+=step){
+          c.fillRect(x,0,1,900);
+          for(let j=1;j<=3;j++)c.fillRect(x+step*j/4,290,.9,360);
+        }
+        c.globalAlpha=.1;
+        for(let x=(target-t*px)%16;x<w;x+=16)c.fillRect(x,467,1.5,1.5);
       }
-      c.globalAlpha=.1;
-      for(let x=(target-t*px)%16;x<w;x+=16)c.fillRect(x,467,1.5,1.5);
     }
     if(fever&&reduced){
       c.globalAlpha=1;c.strokeStyle=white;c.lineWidth=3;c.strokeRect(1.5,1.5,w-3,897);

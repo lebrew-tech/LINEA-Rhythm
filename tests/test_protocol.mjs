@@ -196,10 +196,10 @@ test('USB preserves READ_INFO and repeated identical KEY_EVENT frames', () => {
   assert.deepEqual(new P.SerialParser().push(join(telemetry, ...frames)), expected);
 });
 
-test('USB protocol exposes only the two firmware paths and shared helpers', () => {
+test('USB and BLE expose both firmware paths and shared helpers', () => {
   assert.deepEqual(Object.keys(P).sort(), [
     'READ_INFO', 'KEY_EVENT', 'MODE', 'EDGE', 'crc32', 'encode', 'mode', 'readInfo',
-    'decodeInfo', 'decode', 'SerialParser', 'Clock'
+    'decodeInfo', 'decode', 'SerialParser', 'Clock', 'BLE', 'fragment', 'isTelemetry', 'BleParser'
   ].sort());
 });
 
@@ -244,5 +244,73 @@ test('a short CR LF terminated packet and stray C3 cannot block the production f
     assert.deepEqual(parser.push(short), []);
     assert.deepEqual(parser.push(f.slice(0, 8)), []);
     assert.deepEqual(parser.push(f.slice(8)), [P.decode(f)]);
+  }
+});
+
+test('BLE allows both Linea advertisements and requests the production service', () => {
+  const uuid = n => '7e1b000' + n + '-6d2a-4a9b-b3c1-5343414c4531';
+  assert.deepEqual(P.BLE, { service: uuid(1), write: uuid(4), notify: uuid(5), options: {
+    filters: [{ services: [uuid(1)] }, { namePrefix: 'LEBREW-Linea-' }], optionalServices: [uuid(1)]
+  } });
+});
+
+test('BLE fragment encodes the final bit and limits packet, frame and index sizes', () => {
+  assert.deepEqual(P.fragment([42], 2), [Uint8Array.of(0x80, 42)]);
+  assert.deepEqual(P.fragment(reply), [join([0], reply.slice(0, 19)), join([0x81], reply.slice(19))]);
+  const full = new Uint8Array(272);
+  assert.deepEqual(P.fragment(full, 512), [join([0x80], full)]);
+  assert.equal(P.fragment(full.slice(0, 128), 2).at(-1)[0], 255);
+  for (const [len, size] of [[0, 20], [273, 20], [129, 2], [1, 1], [1, 0], [1, 3.5], [1, 513]]) {
+    assert.throws(() => P.fragment(new Uint8Array(len), size), RangeError);
+  }
+});
+
+test('BLE reassembles offset DataViews across MTUs and both firmware modes', () => {
+  const parser = new P.BleParser();
+  for (const size of [4, 20, 512]) for (const f of [reply, edge, info, keyEvent, P.encode(53, 1, new Uint8Array(256), 0)]) {
+    for (const packet of P.fragment(f, size)) {
+      const padded = join([0, 0, 0], packet, [0]);
+      assert.deepEqual(parser.push(new DataView(padded.buffer, 3, packet.length)), packet[0] & 128 ? P.decode(f) : null);
+    }
+  }
+});
+
+test('BLE drops missing, out-of-order, truncated, oversized and expired fragments, then recovers', () => {
+  const parser = new P.BleParser();
+  const [a, b] = P.fragment(reply);
+  for (const packet of [b, a, [2, 0], b, a, b.slice(0, -1), a, [1], b, [], a, join([1], new Uint8Array(254))]) {
+    assert.equal(parser.push(packet), null);
+  }
+  assert.equal(parser.length, 0);
+  assert.equal(parser.push(a, 100), null);
+  assert.equal(parser.push(b, 2101), null);
+  assert.equal(parser.push(a, 2200), null);
+  assert.deepEqual(parser.push(b, 4200), P.decode(reply));
+});
+
+test('BLE delivers a telemetry snapshot after resetting the parser, never a key event', () => {
+  const saved = [];
+  const parser = new P.BleParser({ onTelemetry(frame) {
+    assert.equal(parser.next, 0);
+    assert.equal(parser.length, 0);
+    saved.push(frame);
+  } });
+  const next = telemetry.slice();
+  next.set(edge, 2);
+  for (const f of [telemetry, next]) {
+    assert.ok(P.isTelemetry(f));
+    for (const packet of P.fragment(f)) assert.equal(parser.push(packet), null);
+  }
+  assert.deepEqual(saved, [telemetry, next]);
+  assert.notEqual(saved[0].buffer, saved[1].buffer);
+});
+
+test('BLE silently ignores malformed telemetry, requests, unknown envelopes and bad CRC', () => {
+  const parser = new P.BleParser({ onTelemetry: () => assert.fail('unexpected telemetry') });
+  const corrupt = (f, i) => { const bad = f.slice(); bad[i] ^= 1; return bad; };
+  for (const f of [telemetry.slice(0, -1), join(telemetry, [0]), ...[0, 1, 28, 29].map(i => corrupt(telemetry, i)),
+    request, corrupt(reply, 0), corrupt(reply, 1), corrupt(reply, 12)]) {
+    assert.equal(P.isTelemetry(f), false);
+    for (const packet of P.fragment(f)) assert.equal(parser.push(packet), null);
   }
 });

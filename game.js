@@ -2,6 +2,7 @@
 (() => {
 const $ = id => document.getElementById(id);
 const icons = {
+ bt:'M5 6l13 11-6 5V2l6 5L5 18',
  sound:'M3 9h4l5-4v14l-5-4H3z M16 8q4 4 0 8m3-11q7 7 0 14',
  mute:'M3 9h4l5-4v14l-5-4H3z M16 10l5 5m0-5-5 5',
  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 .4-1 2m0 3v.1',
@@ -41,6 +42,8 @@ const builtIn=Songs.length;
 const tracks=Songs.slice(), dialog=$('dialog'), drawer=$('drawer');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 let reduced=motion.matches;
+let vertical=false;
+const layoutButtons=document.querySelectorAll('#layoutSwitch button[data-layout]');
 const laneCanvas=$('lanes');
 function show(heading,content){
   $('heading').textContent=heading;$('body').innerHTML=content;
@@ -67,6 +70,13 @@ function settings(){
   $('fxValue').textContent=$('effects').value+'%';
   reduced=$('reduce').checked;
   document.body.classList.toggle('reduce',reduced);
+  vertical=$('layout').value==='vertical';
+  document.body.classList.toggle('vertical',vertical);
+  for(const btn of layoutButtons)btn.setAttribute('aria-pressed',btn.dataset.layout===$('layout').value);
+  $('pad0').setAttribute('aria-label',vertical?'左轨紫圈，物理左或上键':'上轨紫圈，物理左或上键');
+  $('pad1').setAttribute('aria-label',vertical?'右轨橙圈，物理右或下键':'下轨橙圈，物理右或下键');
+  $('laneHint').textContent=vertical?'左轨紫圈：物理左 / 上键　·　右轨橙圈：物理右 / 下键':'上轨紫圈：物理左 / 上键　·　下轨橙圈：物理右 / 下键';
+  laneCanvas.setAttribute('aria-label',vertical?'左轨紫色菱形，右轨琥珀色胶囊':'上轨紫色菱形，下轨琥珀色胶囊');
   for(const id of ['volume','speed','effects']){
     const input=$(id);
     input.style.setProperty('--p',100*(input.value-input.min)/(input.max-input.min)+'%');
@@ -75,12 +85,17 @@ function settings(){
   Sound.volume(+$('volume').value/100);
   Sound.effects(+$('effects').value/100);
 }
-for(const id of ['volume','speed','window','effect','effects','practice','reduce']){
+for(const id of ['volume','speed','window','effect','effects','practice','reduce','layout']){
   const el=$(id),prop=el.type==='checkbox'?'checked':'value',original=el[prop];
   el[prop]=get(id,id==='reduce'?motion.matches:original);
   if(el.value==='')el.value=original;
   el.oninput=()=>{settings();save(id,el[prop]);};
 }
+for(const btn of layoutButtons)btn.onclick=()=>{
+  if(run)return;
+  $('layout').value=btn.dataset.layout;
+  $('layout').oninput();
+};
 $('effect').onchange=async()=>{if(await enableSound())Sound.hit($('effect').value);};
 let lastVolume=65;
 $('mute').onclick=()=>{
@@ -133,7 +148,8 @@ $('prev').onclick=()=>select((selected+tracks.length-1)%tracks.length);
 $('next').onclick=()=>select((selected+1)%tracks.length);
 $('help').onclick=()=>{
   stopPreview();
-  show('玩法说明','<p>通过 USB 连接 Linea，点击「开始演奏」。紫色菱形对准上轨紫圈时按物理左 / 上键，琥珀色胶囊对准下轨橙圈时按物理右 / 下键。</p>'+
+  show('玩法说明','<p>通过 USB 或蓝牙连接 Linea，点击「开始演奏」。在选歌页或演奏设置中可随时切换横轨 / 竖落。'+
+  '紫色菱形对准'+(vertical?'左轨紫圈':'上轨紫圈')+'时按物理左 / 上键，琥珀色胶囊对准'+(vertical?'右轨橙圈':'下轨橙圈')+'时按物理右 / 下键。</p>'+
   '<p>普通固件的单击和长按都只算一次短按，也会触发秤本体功能。长按音符需要 v1.4.1 音游手柄测试固件。请勿同时按住双键 3 秒，以免关机。</p>'+
   '<p>白线连接的 SYNC 要双押。POUR 按住到光带末端穿过准星。轮指时按菱形和胶囊的顺序交替敲击，MASH 圆表出现时尽快交替连敲两键。能量满后进入 FEVER，16 拍内得分翻倍。</p>'+
   '<p>红色旋转齿轮为障碍，不要按对应轨道即可自动闪避并加分充能，误撞会扣血并断连。</p>'+
@@ -415,13 +431,13 @@ function advance(t){
 async function start(rec=false){
   if(!online())return toast(locked);
   if(pending||cal||$('lobby').inert)return;
-  const target=song,session=device,previous=run,modal=dialog.open;
+  const target=song,session=device,gen=session.gen,previous=run,modal=dialog.open;
   if(rec&&!target.custom)return;
   if(!rec&&!song.notes.length)return toast('这首歌还没有音符，请先边听边录');
   pending=true;
   stopPreview();
   const token=previewToken;
-  const current=()=>target===song&&online()&&session===device&&token===previewToken&&
+  const current=()=>target===song&&online()&&session===device&&gen===session.gen&&token===previewToken&&
     previous===run&&dialog.open===modal&&!drawer.open&&!document.hidden;
   $('play').textContent='加载音频…';
   try{
@@ -507,10 +523,10 @@ function resume(){
   }
 }
 async function unfreeze(r){
-  const session=device;
+  const session=device,gen=session.gen;
   r.resumeAt=0;
   const ready=await enableSound();
-  if((run||cal)!==r||device!==session||!online())return;
+  if((run||cal)!==r||device!==session||gen!==session.gen||!online())return;
   if(!ready){interrupt();connectionUI();return;}
   r.paused=false;
   if(r===cal){
@@ -575,7 +591,7 @@ document.addEventListener('visibilitychange',()=>{
 const dots=Array.from({length:25},()=>$('progress').appendChild(document.createElement('i')));
 function draw(t){
   const r=run;
-  Stage.draw({canvas:laneCanvas,t,r,song,speed,reduced,pressed,colors,preview});
+  Stage.draw({canvas:laneCanvas,t,r,song,speed,reduced,pressed,colors,preview,vertical});
   if(!r)return;
   const active=t<r.feverEnd;
   $('fever').classList.toggle('active',active);
@@ -685,58 +701,81 @@ let device=null,serial=0,lastDisconnectReason='',lastDiag=0;
 const nextSeq=()=>serial=serial%65535+1;
 const online=()=>!!device?.mode&&!device.closing;
 const localFile=location.protocol==='file:';
-const available=!localFile&&!!navigator.serial;
+const available = { usb: !localFile && !!navigator.serial, ble: !localFile && !!navigator.bluetooth };
+const blePrimary = !available.usb && available.ble;
 const locked='请先连接 Linea 秤';
 const onlyScale='仅支持使用 LEBREW Linea 物理双键游玩';
-const unsupported=available?'':localFile?'连接 USB 请双击 start_game.bat 启动游戏':
-  '当前浏览器不支持 USB 串口，请使用桌面版 Chrome / Edge';
+const supportHint=localFile?'连接秤请双击 start_game.bat 并使用 Chrome / Edge':
+  !available.usb&&!available.ble?'当前浏览器不支持 USB 或蓝牙连接，请使用 Chrome / Edge':
+  !available.ble?'当前浏览器支持 USB 连接（不支持蓝牙），请使用 Chrome / Edge':
+  blePrimary?'当前浏览器支持蓝牙连接（不支持 USB 串口）':'';
 const legacyTip='兼容模式 · 普通固件（延迟较高，不支持长按）';
 const connectButtons=document.querySelectorAll('[data-connect]');
 function diagnostics(){
   const d=device,lines=[];
   lastDiag=performance.now();
   if(online())lines.push('RTT '+d.rtt+' ms  ·  按键 '+d.count+'  ·  序号 '+(d.last??'—'));
+  if(online()&&d.type==='ble'){
+    const active=lastDiag-d.telemetryAt<10000;
+    lines.push((active?'遥测活跃  ·  ':'')+'重试 '+d.retries+'  ·  自动重连 '+d.reconnects);
+  }
   if(lastDisconnectReason)lines.push('上次断开原因  '+lastDisconnectReason);
   $('diagnostics').hidden=!lines.length;
   $('diagnostics').textContent=lines.join('\n');
 }
 function connectionUI(error=''){
   const d=device,ready=online(),legacy=ready&&d.mode==='legacy';
+  const reconnecting=!!d?.reconnecting&&!d.closing;
   // 0x43 reports a protocol revision, not the flashed software version.
   const mode=legacy?'兼容模式 · '+d.model+(d.sw?' '+d.sw:''):'手柄直控 · 1.4.1 协议';
-  const state=ready?'USB · '+mode:d?(d.closing?'正在断开…':'正在连接 USB…'):locked;
+  const state=ready?d.type.toUpperCase()+' · '+mode:!d?locked:d.closing?'正在断开…':
+    reconnecting?'蓝牙信号波动，正在自动重连 ('+d.attempt+'/3)…':d.type==='ble'?'正在连接蓝牙…':'正在连接 USB…';
   $('status').textContent=$('deviceStatus').textContent=state;
   $('status').classList.toggle('online',ready);
-  $('disconnect').hidden=$('drawerDisconnect').hidden=!ready;
+  $('disconnect').hidden=$('drawerDisconnect').hidden=!(ready||reconnecting);
+  $('disconnect').textContent=$('drawerDisconnect').textContent=reconnecting?'取消重连':'断开连接';
+  $('cancelReconnect').hidden=!reconnecting;
   $('rtt').hidden=!ready;
   if(ready)$('rtt').textContent='RTT '+d.rtt+' ms';
   diagnostics();
-  $('notice').textContent=legacy?legacyTip:ready?'按左键或右键试音，双键长按 3 秒会关机':error||unsupported||onlyScale;
+  const writeFailed=error.includes('GATT 写入失败');
+  const hint=writeFailed?'蓝牙写入失败，详见演奏设置':error||supportHint||onlyScale;
+  $('notice').textContent=legacy?legacyTip:ready?'按左键或右键试音，双键长按 3 秒会关机':hint;
   $('support').textContent=legacy?'延迟较高，不支持长按，按键也会触发秤本体功能。':
     ready?'普通按键功能已暂停，双键持续按住 3 秒仍会关机。':
-    error||unsupported||onlyScale;
+    writeFailed?'请检查蓝牙连接后重试。':hint;
   $('compat').hidden=!legacy;
   $('play').hidden=!ready;
   for(const id of ['play','calibrate','record','adjust','replay']){
     if($(id))$(id).disabled=!ready;
   }
   for(const btn of connectButtons){
-    btn.hidden=ready;
-    btn.disabled=!!d||!available;
+    btn.hidden=ready||reconnecting&&!btn.id.startsWith('home');
+    btn.disabled=!!d||!available[btn.dataset.connect];
+    if(btn.id.startsWith('home')||btn.id.startsWith('reconnect'))
+      btn.classList.toggle('primary',btn.dataset.connect==='ble'?blePrimary:!blePrimary);
   }
   if(!$('recovery').hidden){
-    $('heading').textContent=ready?'Linea 已重新连接':'Linea 已断开，请重新连接后继续';
-    $('reconnectStatus').textContent=ready?state+(legacy?' · 不支持长按':''):
-      error==='USB 已断开'?'进度已保留。插回 USB 数据线后，请重新选择秤。':error||(d?state:unsupported);
+    $('heading').textContent=ready?'Linea 已重新连接':reconnecting?'已暂停，进度已保留':'Linea 已断开，请重新连接后继续';
+    $('reconnectStatus').textContent=reconnecting||ready&&d.reconnects?state+' · '+lastDisconnectReason:
+      ready?state+(legacy?' · 不支持长按':''):
+      error==='USB 已断开'?'进度已保留。插回 USB 数据线后，请重新选择秤。':error||(d?state:supportHint);
     $('reconnect').hidden=ready;
     $('resume').disabled=!ready;
+  }
+}
+function received(d,recv){
+  d.lastRx=recv;d.missed=d.writeErrors=0;
+  if(d.mode==='legacy'){
+    clearTimeout(d.retryTimer);d.retryTimer=null;
   }
 }
 function receive(d,f){
   if(!f||d!==device||d.closing)return;
   const recv=performance.now();
   if(d.waiting===f.cmd&&f.seq===d.seq){
-    clearTimeout(d.timeout);d.waiting=null;
+    clearTimeout(d.timeout);d.timeout=d.waiting=null;
+    received(d,recv);
     d.rtt=Math.round(recv-d.sent);
     if(f.cmd===P.MODE){
       if(f.status===1&&!d.mode)return request(d,P.READ_INFO);
@@ -760,14 +799,23 @@ function receive(d,f){
       $('rtt').textContent='RTT '+d.rtt+' ms';
       return;
     }
-    d.heartbeat=setInterval(()=>request(d,d.mode==='legacy'?P.READ_INFO:P.MODE),5000);
+    if(d.reconnecting){
+      d.reconnecting=false;d.attempt=0;d.reconnects++;
+    }
+    const quiet=d.type==='ble'&&d.mode==='legacy';
+    d.heartbeat=setInterval(()=>{
+      if(d.waiting||d.retryTimer||quiet&&performance.now()-d.lastRx<10000)return;
+      request(d,d.mode==='legacy'?P.READ_INFO:P.MODE);
+    },quiet?4000:5000);
     connectionUI();
   }else if(d.mode==='pad'&&f.cmd===P.EDGE&&f.edgeSeq!==d.last){
+    received(d,recv);
     const gap=d.last!==undefined&&((d.last+1)&65535)!==f.edgeSeq;
     d.last=f.edgeSeq;d.seen[f.keyId-1]=f.edgeSeq;d.count++;
     edge(f.keyId-1,!!f.edge,'pad',d.clock.toAudio(f.deviceMs,recv,now()));
     if(gap)request(d,P.MODE,2);
   }else if(d.mode==='legacy'&&f.cmd===P.KEY_EVENT){
+    received(d,recv);
     // Both actions are completed gestures. Retrigger a short pulse even on the same lane.
     const lane=f.keyId-1;
     clearTimeout(d.pulses[lane]);
@@ -777,16 +825,60 @@ function receive(d,f){
     d.count++;
   }
 }
+const cmdName=cmd=>cmd===P.READ_INFO?'0x34':'0x43';
+function sendBle(d,frame,gen,allowClosing=false){
+  // Notifications can arrive before the write settles, including the fallback to READ_INFO.
+  const tx=d.tx.then(async()=>{
+    for(const packet of P.fragment(frame)){
+      if(d!==device||gen!==d.gen||!allowClosing&&(d.closing||d.retryTimer))return;
+      let timer;
+      try{
+        await Promise.race([d.write.writeValueWithResponse(packet),new Promise((_,reject)=>{
+          timer=setTimeout(()=>{
+            const reason=cmdName(frame[3])+' 写入超时（>5 s）';
+            // Invalidate this generation synchronously, before disconnect events or queued writes.
+            if(d===device&&!d.closing&&gen===d.gen)scheduleReconnect(d,reason);
+            reject(new Error(reason));
+          },5000);
+        })]);
+      }finally{clearTimeout(timer);}
+    }
+  });
+  d.tx=tx.catch(()=>{}); // A failed request must not poison the next write or the exit command.
+  return tx;
+}
+function retry(d,cmd,reason,limit){
+  if(++d.missed>=limit)return disconnect(d,cmdName(cmd)+' 连续 '+limit+' 次失败，末次为 '+reason,false);
+  d.retries++;d.waiting=null;
+  d.retryTimer=setTimeout(()=>{
+    d.retryTimer=null;
+    // Retrying a missed mask query must also refresh the pad's 15 s lease.
+    request(d,cmd);
+  },1500);
+}
 async function request(d,cmd,mode=1){
-  if(d.closing||d!==device||d.waiting)return;
-  const seq=nextSeq(),info=cmd===P.READ_INFO;
+  if(d.closing||d!==device||d.waiting||d.retryTimer)return;
+  const seq=nextSeq(),gen=d.gen,info=cmd===P.READ_INFO,ble=d.type==='ble';
+  const frame=info?P.readInfo(seq):P.mode(seq,mode);
   d.waiting=cmd;d.sent=performance.now();d.seq=seq;
-  d.timeout=setTimeout(()=>disconnect(d,(info?'读取设备信息':'手柄响应')+'超时，请检查 USB 连接'),3200);
   try{
-    await d.writer.write(info?P.readInfo(seq):P.mode(seq,mode));
-  }catch{
-    if(d.waiting&&d.seq===seq)disconnect(d,'写入失败，请检查 USB 连接');
+    if(ble)await sendBle(d,frame,gen);
+    else await d.writer.write(frame);
+  }catch(e){
+    if(d!==device||d.closing||gen!==d.gen)return;
+    if(!ble)return disconnect(d,'写入失败，请检查 USB 连接');
+    const detail=e.name+': '+e.message;
+    const reason='GATT 写入失败：'+(detail.length>64?detail.slice(0,63)+'…':detail);
+    if(!d.gatt?.connected)return scheduleReconnect(d,reason);
+    d.writeErrors++;
+    return retry(d,d.waiting||cmd,reason,3);
   }
+  if(d!==device||d.closing||gen!==d.gen||d.waiting!==cmd||d.seq!==seq)return;
+  const handshake=!d.mode;
+  d.timeout=setTimeout(()=>{
+    if(!ble)return disconnect(d,(info?'读取设备信息':'手柄响应')+'超时，请检查 USB 连接');
+    retry(d,cmd,'网页等待响应超时',handshake?2:3);
+  },!ble?3200:handshake?4500:5000);
 }
 async function readSerial(d){
   const parser=new P.SerialParser();
@@ -801,35 +893,121 @@ async function readSerial(d){
     if(!d.closing)disconnect(d,'USB 已断开',false);
   }
 }
-async function disconnect(d,message='手动断开',send=true){
-  if(!d||d!==device||d.closing)return;
-  if(d.port)lastDisconnectReason=message;
-  d.closing=true;d.waiting=null;
+async function openBle(d,gen){
+  try{
+    const gatt=await d.btDevice.gatt.connect();
+    const stale=()=>{
+      if(d===device&&!d.closing&&gen===d.gen)return false;
+      // Cancellation already removed our listeners. A late connect can still open the radio link.
+      if(device?.gatt!==gatt)gatt.disconnect();
+      return true;
+    };
+    if(stale())return;
+    d.gatt=gatt;
+    d.lost=()=>{
+      if(d!==device||d.closing||gen!==d.gen)return;
+      scheduleReconnect(d,'蓝牙连接已断开');
+    };
+    d.btDevice.addEventListener('gattserverdisconnected',d.lost);
+    const service=await gatt.getPrimaryService(P.BLE.service);
+    if(stale())return;
+    const write=await service.getCharacteristic(P.BLE.write);
+    if(stale())return;
+    const notify=await service.getCharacteristic(P.BLE.notify);
+    if(stale())return;
+    const parser=new P.BleParser({onTelemetry(){
+      if(d.mode==='legacy')received(d,d.telemetryAt=performance.now());
+    }});
+    d.notify=notify;
+    d.changed=e=>{
+      if(d===device&&!d.closing&&gen===d.gen)receive(d,parser.push(e.target.value));
+    };
+    notify.addEventListener('characteristicvaluechanged',d.changed);
+    await notify.startNotifications();
+    if(stale())return;
+    d.write=write;d.tx=Promise.resolve();
+    request(d,P.MODE);
+  }catch{
+    if(d!==device||d.closing||gen!==d.gen)return;
+    if(d.reconnecting)scheduleReconnect(d,lastDisconnectReason);
+    else disconnect(d,'蓝牙连接失败，请检查设备和蓝牙权限',false);
+  }
+}
+function closeBle(d){
+  d.gen++;
+  d.btDevice.removeEventListener('gattserverdisconnected',d.lost);
+  d.notify?.removeEventListener('characteristicvaluechanged',d.changed);
+  // WinRT may never settle stopNotifications on a broken link.
+  try{if(d.gatt?.connected)d.notify?.stopNotifications().catch(()=>{});}catch{}
+  d.gatt?.disconnect();
+  d.gatt=d.notify=d.write=null;
+}
+function clearLink(d){
   clearTimeout(d.timeout);clearInterval(d.heartbeat);clearTimeout(d.snapshot);
-  if(d.mode)interrupt();
+  clearTimeout(d.retryTimer);clearTimeout(d.reconnectTimer);
+  d.timeout=d.heartbeat=d.snapshot=d.retryTimer=d.reconnectTimer=d.waiting=null;
   for(let i=0;i<2;i++){
     clearTimeout(d.pulses[i]);
     pressed[i].clear();
     $('pad'+i).classList.remove('lit');$('key'+i).classList.remove('lit');
   }
+  d.pulses=[];
+}
+const reconnectDelays=[800,1800,2800];
+function scheduleReconnect(d,reason){
+  if(d!==device||d.type!=='ble'||!d.btDevice||d.closing)return;
+  if(!d.reconnecting)lastDisconnectReason=reason;
+  if(d.attempt>=reconnectDelays.length)return disconnect(d,lastDisconnectReason,false);
+  closeBle(d);
+  clearLink(d);
+  d.mode=null;d.missed=d.writeErrors=0;d.seen=[];d.clock=new P.Clock();
+  d.last=d.telemetryAt=undefined;
+  d.reconnecting=true;
+  const delay=reconnectDelays[d.attempt++],gen=d.gen;
+  interrupt();
   connectionUI();
-  if(send&&d.mode==='pad'){
+  d.reconnectTimer=setTimeout(()=>{
+    d.reconnectTimer=null;
+    if(d===device&&!d.closing&&gen===d.gen)openBle(d,gen);
+  },delay);
+}
+async function disconnect(d,message='手动断开',send=true){
+  if(!d||d!==device||d.closing)return;
+  if(d.port||d.btDevice)lastDisconnectReason=message;
+  d.closing=true;
+  clearLink(d);
+  if(d.mode)interrupt();
+  connectionUI();
+  if(send&&!d.reconnecting&&d.mode==='pad'){
     let timer;
-    try{await Promise.race([d.writer.write(P.mode(nextSeq(),0)),new Promise(resolve=>timer=setTimeout(resolve,450))]);}
+    try{
+      const frame=P.mode(nextSeq(),0);
+      const exit=d.type==='ble'?sendBle(d,frame,d.gen,true):d.writer.write(frame);
+      await Promise.race([exit,new Promise(resolve=>timer=setTimeout(resolve,450))]);
+    }
     catch{/* The lease expires on the scale even if the release cannot be sent. */}
     finally{clearTimeout(timer);}
   }
-  d.port?.removeEventListener?.('disconnect',d.lost);
-  try{await d.reader?.cancel();}catch{}
-  try{d.writer?.releaseLock();}catch{}
-  try{await d.port?.close();}catch{}
+  if(d.btDevice)closeBle(d);
+  if(d.port){
+    d.port.removeEventListener?.('disconnect',d.lost);
+    try{await d.reader?.cancel();}catch{}
+    try{d.writer?.releaseLock();}catch{}
+    try{await d.port.close();}catch{}
+  }
   device=null;connectionUI(message);
 }
-async function connect(){
-  if(device||!available)return;
-  const d=device={clock:new P.Clock(),seen:[],pulses:[],count:0};
+async function connect(type){
+  if(device||!available[type])return;
+  const d=device={type,mode:null,clock:new P.Clock(),seen:[],pulses:[],count:0,waiting:null,
+    retries:0,reconnects:0,lastRx:0,missed:0,writeErrors:0,attempt:0,reconnecting:false,gen:0,tx:Promise.resolve()};
   connectionUI();
   try{
+    if(type==='ble'){
+      d.btDevice=await navigator.bluetooth.requestDevice(P.BLE.options);
+      if(d===device&&!d.closing)return openBle(d,d.gen);
+      return;
+    }
     d.lost=()=>disconnect(d,'USB 已断开',false);
     d.port=await navigator.serial.requestPort();
     if(d.closing)return;
@@ -840,10 +1018,12 @@ async function connect(){
     readSerial(d);
     request(d,P.MODE);
   }catch(e){
-    disconnect(d,e.name==='NotFoundError'?'未选中可用的 Linea 设备':'USB 连接失败，请确认权限并关闭占用设备的程序');
+    disconnect(d,e.name==='NotFoundError'?'未选中可用的 Linea 设备':
+      type==='ble'?'蓝牙连接失败，请检查设备和蓝牙权限':'USB 连接失败，请确认权限并关闭占用设备的程序');
   }
 }
-for(const button of connectButtons)button.onclick=connect;
+for(const btn of connectButtons)btn.onclick=()=>connect(btn.dataset.connect);
+$('cancelReconnect').onclick=()=>disconnect(device,'手动断开',false);
 $('disconnect').onclick=$('drawerDisconnect').onclick=()=>disconnect(device);
 const releaseLease=()=>disconnect(device,'页面已关闭或刷新');
 window.addEventListener('beforeunload',releaseLease);

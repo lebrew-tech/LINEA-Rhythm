@@ -121,7 +121,8 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:12px;height:12px;b
 .song[aria-pressed=true] .stars{color:var(--accent)}
 .name small{width:100%;margin-top:.14em;font-size:.82em;color:var(--muted)}
 .rate{text-align:right}
-.actions{display:grid;grid-template-columns:1.75fr .75fr;column-gap:.8rem;margin-top:3vh;align-items:center}
+.actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.82fr);column-gap:.8rem;margin-top:3vh;align-items:center}
+.actions:has(#play:not([hidden])){grid-template-columns:1.75fr .75fr}
 .actions>button{height:clamp(50px,6.7vh,74px);font-size:1.04rem;margin-top:1.65vh;padding:0 .55em}
 .actions .icon{width:1.14em}
 #play .icon{width:.88em}
@@ -133,10 +134,17 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:12px;height:12px;b
 #rtt{color:var(--muted);font:.94em var(--mono);white-space:nowrap}
 #disconnect{margin-left:auto;font-size:.95em;min-height:2em}
 #notice{grid-column:1/-1;font-size:.84em;color:var(--muted);margin-top:.6em;line-height:1.55}
-.tools{gap:2.3em;margin-top:1.5vh}
+.tools{flex-wrap:wrap;gap:.65em 2.3em;margin-top:1.5vh}
 .tools button,#disconnect{color:var(--muted);border:none;padding:0}
 .tools button{font-size:.9em}
 .tools button:hover:enabled,#disconnect:hover{color:#fff;background:none}
+.layoutToggle{margin-left:auto;display:inline-flex;align-items:center;gap:2px;padding:2px;
+  border:1px solid #36383e;border-radius:6px;background:var(--surface)}
+.tools .layoutToggle button{min-height:2em;padding:0 .72em;border:none;border-radius:4px;
+  font-size:.85em;color:var(--muted);background:transparent}
+.tools .layoutToggle button:hover:enabled{background:#1b1c20;color:#fff}
+.tools .layoutToggle button[aria-pressed=true],.tools .layoutToggle button[aria-pressed=true]:hover:enabled{
+  background:#F5F5F7;color:var(--bg);font-weight:600}
 .tools .icon{width:1.22em}
 #editor{display:flex;flex-wrap:wrap;gap:.5em;margin-top:1.7vh;font-size:.83rem}
 #editor button{flex:auto;padding:0 .45em}
@@ -210,6 +218,18 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:12px;height:12px;b
 .velocity button{font-size:1.25em;width:1.6em;min-height:1.85em}
 #velocity{min-width:2.5em;text-align:center}
 #countdown{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);font-size:12vh;font-weight:600;line-height:1}
+body.vertical #hud{grid-template-columns:minmax(0,1fr) 42vh minmax(0,1fr);row-gap:1.1vh}
+body.vertical .scoreBlock{grid-column:1;grid-row:1 / span 2}
+body.vertical .meterBlock{grid-column:3;grid-row:1;transform:none;width:auto;justify-self:stretch;margin-right:calc(3.68rem + 1.4em)}
+body.vertical .meterBlock.right{grid-column:3;grid-row:2;justify-self:stretch;width:auto;margin-right:calc(3.68rem + 1.4em)}
+body.vertical #pause{position:absolute;top:0;right:0}
+/* Keep the combo below both meter rows on short screens. */
+body.vertical #streak{top:max(19.8vh,calc(7.6vh + 6rem))}
+body.vertical #progress{bottom:15vh}
+/* Keep the downward beams behind the track text. */
+body.vertical .trackInfo::before{content:"";position:absolute;z-index:-1;inset:-1.4vh 0;
+  background:linear-gradient(transparent,#08090bec 1.4vh calc(100% - 1.4vh),transparent);
+  mask-image:linear-gradient(90deg,transparent,black 20% 80%,transparent)}
 /* Sheets and controls */
 dialog{padding:2rem;width:min(92vw,31em);max-width:100%;max-height:95dvh;background:var(--surface);
   color:var(--ink);border:1px solid var(--rule);border-radius:12px;scrollbar-width:thin;scrollbar-color:#4a4d54 transparent}
@@ -221,6 +241,8 @@ dialog>.row:first-child{margin-bottom:1.25em}
 #close,#closeDrawer{margin-right:-.55em;color:var(--muted);flex:none}
 #body>.row,#recoveryActions{gap:.85em;margin-top:1em}
 #reconnect,.device>.row{justify-content:center;margin-top:1em}
+.device>.row{gap:.65em}
+#reconnect{gap:.85em}
 #body button:not(.row button){width:100%}
 #body .row button,#recoveryActions button,#reconnect button,.device button{flex:1}
 #body input{margin:1em 0}
@@ -236,7 +258,7 @@ select{background:var(--raised);padding:.48em .8em;border-radius:5px;border:1px 
 .device{padding-bottom:1em;margin-bottom:.7em;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
 .device p{font-size:.86em;line-height:1.55;margin:.6em 0;color:#acafb9}
 .device button{font-size:.9em}
-#diagnostics{font-family:var(--mono);color:#cccfd6;white-space:pre-line}
+#diagnostics{font-family:var(--mono);line-height:1.3;color:#cccfd6;white-space:pre-line}
 #recoveryActions button,#reconnect button{min-height:3em}
 #reconnectStatus{overflow-wrap:anywhere}
 input[type=checkbox]{appearance:none;width:2.6em;height:1.5em;border-radius:1em;background:#34363b;
@@ -283,6 +305,8 @@ input[type=checkbox]:checked:before{transform:translateX(1.1em)}
   .results>.row:first-child{margin-bottom:.5em}
 }
 @media(max-width:1140px){
+  #lobby{padding:13vh 0}
+  .actions>button{padding:0 .38em}
   .deck{width:86vw;grid-template-columns:42% 49%}
   .stageFoot{gap:.8rem}
   #stage:not([hidden])~#pads{font-size:12px;gap:1.1em}
@@ -343,9 +367,21 @@ input[type=checkbox]:checked:before{transform:translateX(1.1em)}
   #dialog.results{font-size:clamp(10px,2.8vw,14px);padding:1.4em}
   .summary{gap:1em}
   #rank{font-size:2.8em}
+  body.vertical #hud{grid-template-columns:30% 33% 1fr auto;row-gap:0}
+  /* Falling notes pass behind the meters in the single-row HUD. */
+  body.vertical #hud::before{content:"";position:absolute;z-index:-1;inset:-6.5vh calc(-1 * var(--gutter)) -2vh;
+    background:linear-gradient(#08090ba6,#08090bec 6vh calc(100% - 2vh),transparent)}
+  body.vertical .scoreBlock,body.vertical .meterBlock,body.vertical .meterBlock.right{
+    grid-column:auto;grid-row:auto;margin-right:0}
+  body.vertical .meterBlock.right{margin-right:1em;width:46%;justify-self:end}
+  body.vertical #pause{position:static}
+  body.vertical #streak{top:16vh;flex-direction:column;align-items:flex-start;gap:.15em}
+  body.vertical #progress{bottom:15vh;width:56vw}
+  body.vertical .trackInfo{bottom:8.2vh}
 }
 @media(max-height:660px){
   :root:has(#stage[hidden]){font-size:clamp(12px,2.4vh,14px)}
+  #drawer:has(#diagnostics:not([hidden])){font-size:13px;padding-block:2vh}
   .device{padding-bottom:.5em;margin-bottom:.3em}
   .device p{margin:.3em 0}
   .device>.row{margin-top:.5em}
@@ -368,4 +404,4 @@ input[type=checkbox]:checked:before{transform:translateX(1.1em)}
   #drawer{padding:1.4em}
   #editor{font-size:.75rem}
 }
-@media(max-width:380px){#volume,.signature{display:none}.tools{gap:1.5em}}
+@media(max-width:380px){#volume,.signature{display:none}.tools{gap:.65em 1.5em}}

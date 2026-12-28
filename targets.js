@@ -54,24 +54,45 @@
     }
   }
   function pour(c,s,n,x,y,col){
-    const {target,px,t,reduced,k}=s;
-    const end=target+(n.time+n.duration-t)*px;
-    if(end<x)return;
-    const h=17*k;
+    const {target,px,t,reduced,k,vertical}=s;
+    const distance=(n.time+n.duration-t)*px;
+    const end=vertical?s.hitLine-distance:target+distance;
+    const topY=Math.max(-60,end),span=vertical?y-topY:end-x;
+    if(vertical?span<=0:span<0){if(vertical)c.globalAlpha=1;return;}
+    const h=17*k,step=22*k,flow=reduced?0:t*260*k;
     c.fillStyle=col;
     c.globalAlpha=n.held?.48:.24;
-    c.fillRect(x,y-h,end-x,h*2);
-    c.globalAlpha=n.held?.88:.63;
-    c.fillRect(x,y-6*k,end-x,12*k);
-    c.globalAlpha=1;
-    c.fillRect(x,y-h,end-x,1.5);c.fillRect(x,y+h,end-x,1.5);
-    c.fillStyle=white;
-    c.fillRect(x,y-1.1*k,end-x,2.2*k);
-    const step=22*k,flow=reduced?0:t*260*k,limit=Math.min(end-11*k,s.w);
-    if(n.held&&!reduced&&limit>x+32*k){
-      for(let u=x+step*4-flow%(step*6);u<limit;u+=step*6){
-        const left=Math.max(x,u),width=Math.min(limit,u+step*2)-left;
-        c.fillRect(left,y-h,width,1.5);c.fillRect(left,y+h,width,1.5);
+    if(vertical){
+      c.fillRect(x-h,topY,h*2,span);
+      c.globalAlpha=n.held?.88:.63;
+      c.fillRect(x-6*k,topY,12*k,span);
+      c.globalAlpha=1;
+      c.fillRect(x-h,topY,1.5,span);c.fillRect(x+h-1.5,topY,1.5,span);
+      c.fillStyle=white;
+      c.fillRect(x-1.1*k,topY,2.2*k,span);
+    }else{
+      c.fillRect(x,y-h,span,h*2);
+      c.globalAlpha=n.held?.88:.63;
+      c.fillRect(x,y-6*k,span,12*k);
+      c.globalAlpha=1;
+      c.fillRect(x,y-h,span,1.5);c.fillRect(x,y+h,span,1.5);
+      c.fillStyle=white;
+      c.fillRect(x,y-1.1*k,span,2.2*k);
+    }
+    const limit=vertical?Math.max(topY+11*k,-40):Math.min(end-11*k,s.w);
+    if(n.held&&!reduced&&(vertical?limit<y-32*k:limit>x+32*k)){
+      if(vertical){
+        for(let u=y-step*4+flow%(step*6);u>limit;u-=step*6){
+          const top=Math.max(limit,u-step*2),bot=Math.min(y,u);
+          if(bot>top){
+            c.fillRect(x-h,top,1.5,bot-top);c.fillRect(x+h-1.5,top,1.5,bot-top);
+          }
+        }
+      }else{
+        for(let u=x+step*4-flow%(step*6);u<limit;u+=step*6){
+          const left=Math.max(x,u),width=Math.min(limit,u+step*2)-left;
+          c.fillRect(left,y-h,width,1.5);c.fillRect(left,y+h,width,1.5);
+        }
       }
       // A half-beat jet at the outer lip of the key, on the same clock as the beads.
       const p=Math.max(0,t-n.time)*2/s.r.beat%1,side=n.lane?1:-1;
@@ -80,27 +101,40 @@
         c.beginPath();
         for(let i=0;i<5;i++){
           const rise=(18+(16+i*7)*p*(.8-p)*6)*k;
-          const u=x+(44+12*i-24*p)*k,v=y+side*rise;
-          c.moveTo(u,v);c.lineTo(u+4*k,v-side*(4+2*i)*k);
+          const d=(44+12*i-24*p)*k;
+          if(vertical){
+            c.moveTo(x+side*rise,y-d);c.lineTo(x+side*rise-side*(4+2*i)*k,y-d-4*k);
+          }else{
+            c.moveTo(x+d,y+side*rise);c.lineTo(x+d+4*k,y+side*rise-side*(4+2*i)*k);
+          }
         }
         c.strokeStyle=white;c.lineWidth=2*k;c.stroke();
         c.globalAlpha=1;
       }
     }
     c.beginPath();
-    for(let u=x+step-flow%step;u<limit;u+=step){
-      if(u<x+10*k)continue;
-      c.moveTo(u+7*k,y);c.lineTo(u,y-4*k);c.lineTo(u-7*k,y);c.lineTo(u,y+4*k);
+    if(vertical){
+      for(let u=y-step+flow%step;u>limit;u-=step){
+        if(u>y-10*k)continue;
+        c.moveTo(x,u+7*k);c.lineTo(x-4*k,u);c.lineTo(x,u-7*k);c.lineTo(x+4*k,u);
+      }
+    }else{
+      for(let u=x+step-flow%step;u<limit;u+=step){
+        if(u<x+10*k)continue;
+        c.moveTo(u+7*k,y);c.lineTo(u,y-4*k);c.lineTo(u-7*k,y);c.lineTo(u,y+4*k);
+      }
     }
     c.fill();
-    c.fillStyle='#0E0F12';c.beginPath();c.arc(end,y,h,0,tau);c.fill();
-    circle(c,end,y,h,col,3*k);
-    circle(c,end,y,6*k,'white',1.5*k);
+    if(vertical&&end< -30)return;
+    const capX=vertical?x:end,capY=vertical?end:y;
+    c.fillStyle='#0E0F12';c.beginPath();c.arc(capX,capY,h,0,tau);c.fill();
+    circle(c,capX,capY,h,col,3*k);
+    circle(c,capX,capY,6*k,'white',1.5*k);
   }
   function ripple(c,s,f){
     const p=(s.t-f.t)/.34;
     if(s.reduced||p<0||p>=1)return;
-    c.save();c.translate(s.target,s.lanes[f.lane]);c.scale(s.k,.5*s.k);
+    c.save();c.translate((s.hitX??[s.target,s.target])[f.lane],(s.hitY??s.lanes)[f.lane]);c.scale(s.k,.5*s.k);
     const r=52+68*p*(2-p);
     c.globalAlpha=1-p;
     circle(c,0,0,r,s.colors[f.lane],3);
@@ -115,21 +149,24 @@
     c.restore();
   }
   function notes(c,s){
-    const {r,t,px,target,lanes,w,k,colors}=s;
+    const {r,t,px,target,w,k,colors,vertical}=s;
     if(r.rec)return;
+    const hitX=s.hitX??[target,target],hitY=s.hitY??s.lanes,mashY=s.mashY??s.mid;
+    const limit=t+(vertical?s.hitLine+60:w+60-target)/px;
     for(let i=r.first;i<r.notes.length;i++){
       const n=r.notes[i];
-      if(n.time>t+(w+60-target)/px)break;
+      if(n.time>limit)break;
       if(n.done||n.held)continue;
-      const l=n.lane,col=colors[l],y=lanes[l];
-      const x=target+(n.time-t)*px;
+      const l=n.lane,col=colors[l],distance=(n.time-t)*px;
+      const x=vertical?hitX[l]:target+distance,y=vertical?s.hitLine-distance:hitY[l];
       if(n.hazard){
         const past=t-n.time-.065,alpha=past>0?Math.max(0,1-past/.14):1;
         if(alpha<=.01)continue;
-        const dy=past>0&&!s.reduced?(l?1:-1)*30*k*(1-alpha):0;
+        const shift=past>0&&!s.reduced?(l?1:-1)*30*k*(1-alpha):0;
+        const dx=vertical?shift:0,dy=vertical?0:shift;
         const rot=s.reduced?0:t*(l?-5.8:5.8),rad=31*k,ca=cos(rot)*rad,sa=sin(rot)*rad;
         const {sx=1,sy=1}=s;
-        c.setTransform(sx*ca,sy*sa,-sx*sa,sy*ca,sx*x,sy*(y+dy));
+        c.setTransform(sx*ca,sy*sa,-sx*sa,sy*ca,sx*(x+dx),sy*(y+dy));
         c.globalAlpha=alpha;
         c.fillStyle='#E85D3F';c.fill(gearOuter);
         c.strokeStyle='#FF8A70';c.lineWidth=.065;c.stroke(gearOuter);
@@ -139,20 +176,22 @@
         c.setTransform(sx,0,0,sy,0,0);c.globalAlpha=1;c.lineCap='butt';
         continue;
       }
+      const dialDistance=s.mash&&Math.abs(vertical?y-mashY:x-w/2);
       if(n.chord&&!l&&!r.notes[i+1]?.done){
         // The next SYNC can cross the counter before MASH has finished.
-        c.fillStyle=s.mash&&Math.abs(x-w/2)<56*k?'#FFFFFF40':white;
-        c.fillRect(x-.75,lanes[0],1.5,lanes[1]-lanes[0]);
+        c.fillStyle=s.mash&&dialDistance<(vertical?70:56)*k?'#FFFFFF40':white;
+        if(vertical)c.fillRect(hitX[0],y-.75,hitX[1]-hitX[0],1.5);
+        else c.fillRect(x-.75,hitY[0],1.5,hitY[1]-hitY[0]);
       }
       if(n.duration)pour(c,s,n,x,y,col);
-      glyph(c,x,y,l,31*k,col,n.chord,s.mash&&Math.abs(x-w/2)<245*k);
+      glyph(c,x,y,l,31*k,col,n.chord,s.mash&&dialDistance<(vertical?210:245)*k);
     }
   }
   function mash(c,s,m,burst){
     const {w,k,mid,colors,t,reduced}=s;
     const age=m?t-m.last:t-burst.t;
     if(burst&&(reduced||age<0||age>=.34))return;
-    c.save();c.translate(w/2,mid);c.scale(k,k);
+    c.save();c.translate(w/2,s.mashY??mid);c.scale(k,k);
     if(burst){
       const p=age/.34,hits=Math.min(26,burst.hits);
       c.globalAlpha=1-p;

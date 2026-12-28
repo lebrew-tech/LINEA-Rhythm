@@ -28,7 +28,7 @@
 
   // Lane-local x, y, vx, vy, rotation, life, lane, kind, bounced.
   const stride=9;
-  function emit(v,f,heat){
+  function emit(v,f,heat,vertical){
     const a=v.bits,kind=f.dodge?3:f.hazard?2:f.hit?0:1;
     const count=f.grade===0?11+Math.min(2,heat):f.grade===1?8+Math.min(1,heat):5;
     const n=f.dodge?6:f.hazard?10:!f.hit?3:count;
@@ -36,8 +36,11 @@
       const i=v.head;
       v.head=(i+stride)%a.length;
       const u=(i*37%101)/101,side=j%2?1:-1;
-      const angle=kind===2?j*tau/n:kind===3?(f.lane?1:-1)*(1+u*1.6):
-        kind===1?PI/2+(1-j)*.52:PI+side*(.32+.9*u);
+      let angle;
+      if(kind===2)angle=j*tau/n;
+      else if(kind===1)angle=PI/2+(1-j)*.52;
+      else if(kind===3)angle=vertical?(f.lane?0:PI)+side*u*.8:(f.lane?1:-1)*(1+u*1.6);
+      else angle=vertical?PI/2+side*(.35+.95*u):PI+side*(.32+.9*u);
       const speed=kind===1?60:260+380*u;
       a[i]=R*cos(angle);a[i+1]=R*sin(angle);
       a[i+2]=speed*cos(angle);a[i+3]=speed*sin(angle)-(kind===1?0:94);
@@ -47,7 +50,8 @@
   }
 
   function fragments(c,s){
-    const {dt,k,target,colors,r}=s,a=r.visual.bits,drag=1-1.8*dt;
+    const {dt,k,colors,r}=s,a=r.visual.bits,drag=1-1.8*dt;
+    const hitX=s.hitX??[s.target,s.target],hitY=s.hitY??s.lanes;
     for(let i=0;i<a.length;i+=stride){
       if(a[i+5]<=0)continue;
       a[i+5]-=dt;
@@ -69,7 +73,7 @@
         const bucket=kind===1?5:i%(3*stride)===0?2:kind===3?3:kind===2?4:l;
         if(bucket!==b)continue;
         if(!started){c.beginPath();started=true;}
-        const x=target+a[i]*k,y=lanes[l]+a[i+1]*k,d=k*Math.min(1,life*4);
+        const x=hitX[l]+a[i]*k,y=hitY[l]+a[i+1]*k,d=k*Math.min(1,life*4);
         if(b===5){c.rect(x,y,3*d,3*d);continue;}
         const dx=d*cos(a[i+4]),dy=d*sin(a[i+4]);
         c.moveTo(x+6*dx,y+6*dy);c.lineTo(x-2.6*dy,y+2.6*dx);
@@ -120,7 +124,7 @@
         }
       }
       if(!f.emitted){
-        if(!reduced&&!r.rec&&age<.12)emit(v,f,s.heat);
+        if(!reduced&&!r.rec&&age<.12)emit(v,f,s.heat,s.vertical);
         f.emitted=true;
       }
     }
@@ -147,8 +151,32 @@
     const {w,target,t,px,colors,fever,r,pulse,k,hit,heat,power,reduced}=s;
     const step=px*r.beat/4,tm=t-(s.offset||0);
     for(let l=0;l<2;l++){
-      const y=lanes[l],dir=l?1:-1,edge=y+dir*65*k,age=hit[l];
+      const dir=l?1:-1,age=hit[l];
       const wave=!reduced&&!r.rec&&age<.25;
+      if(s.vertical){
+        const x=s.hitX[l],edge=x+dir*66*k,y=s.hitLine;
+        c.fillStyle='#55575E';c.fillRect(x-.5,0,1,y);
+        if(wave){
+          const amp=(3.7+.55*heat)*(1-age*4)**2*k,phase=age*92;
+          c.beginPath();c.moveTo(x,y);
+          for(let j=1;j<=12;j++){
+            const u=j/12;
+            c.lineTo(x+amp*(1-u)*sin(phase+u*13),y+(900-y)*u);
+          }
+          c.strokeStyle=colors[l];c.lineWidth=1.3;c.stroke();
+        }else c.fillRect(x-.5,y,1,900-y);
+        c.fillStyle=fever?colors[l]:'#23252A';c.fillRect(edge,0,1+power*(.6+pulse),y);
+        if(fever){
+          c.fillStyle=white;c.globalAlpha=.88*power;c.fillRect(x-dir*64*k,0,1,y);c.globalAlpha=1;
+        }
+        c.fillStyle=fever?'#FFFFFF9A':'#666970';
+        for(let i=Math.ceil(tm*px/step),v=y-(i*step-tm*px);v>=0;i++,v-=step){
+          const len=i%4?4:i%16?9:15;
+          c.fillRect(edge,v,dir*len*k,1);
+        }
+        continue;
+      }
+      const y=lanes[l],edge=y+dir*65*k;
       if(wave){
         const amp=(3.7+.55*heat)*(1-age*4)**2*k,phase=age*92;
         c.beginPath();c.moveTo(0,y);
@@ -171,7 +199,8 @@
       }
     }
     c.fillStyle=white;
-    c.fillRect(target-.5,lanes[0]-82*k,1,lanes[1]-lanes[0]+164*k);
+    if(s.vertical)c.fillRect(s.hitX[0]-82*k,s.hitLine-.5,s.hitX[1]-s.hitX[0]+164*k,1);
+    else c.fillRect(target-.5,lanes[0]-82*k,1,lanes[1]-lanes[0]+164*k);
   }
 
   function impact(c,s,l){
@@ -225,35 +254,51 @@
   }
 
   function bridge(c,s){
-    const {sync,colors,target:x,k}=s,a=1-sync/.24,h=lanes[1]-lanes[0];
-    Targets.glow(c,x,mid,68*k,2,.58*a);
-    c.fillStyle=white;c.globalAlpha=.18*a;c.fillRect(x-6*k,lanes[0],12*k,h);
-    c.globalAlpha=.85*a;c.fillRect(x-1.5*k,lanes[0],3*k,h);
+    const {sync,colors,k,vertical,hitX,hitY}=s,a=1-sync/.24;
+    const x=vertical?s.w/2:s.target,y=vertical?s.hitLine:mid;
+    const len=vertical?hitX[1]-hitX[0]:hitY[1]-hitY[0];
+    Targets.glow(c,x,y,68*k,2,.58*a);
+    c.fillStyle=white;c.globalAlpha=.18*a;
+    if(vertical)c.fillRect(hitX[0],y-6*k,len,12*k);
+    else c.fillRect(x-6*k,hitY[0],12*k,len);
+    c.globalAlpha=.85*a;
+    if(vertical)c.fillRect(hitX[0],y-1.5*k,len,3*k);
+    else c.fillRect(x-1.5*k,hitY[0],3*k,len);
     for(let i=0;i<3;i++){
-      c.beginPath();c.moveTo(x,lanes[0]);
+      c.beginPath();c.moveTo(hitX[0],hitY[0]);
       for(let j=1;j<=24;j++){
-        const u=j/24,dx=sin(u*PI)*sin(u*tau*2+sync*44+i*tau/3);
-        c.lineTo(x+dx*24*k,lanes[0]+u*h);
+        const u=j/24,d=sin(u*PI)*sin(u*tau*2+sync*44+i*tau/3)*24*k;
+        if(vertical)c.lineTo(hitX[0]+u*len,y+d);
+        else c.lineTo(x+d,hitY[0]+u*len);
       }
       c.strokeStyle=i===2?white:colors[i];c.lineWidth=(i===2?1.8:3.6)*k;c.stroke();
     }
     const f=s.r.visual.sync;
     const shutter=sync<.034&&!(f.shutter>=2);
     if(shutter)f.shutter=(f.shutter||0)+1;
-    slash(c,x,mid,0,(shutter?85:30+26*a)*k,5*k,colors[0]);
-    slash(c,x,mid,PI/2,42*k,6*k,colors[1]);
+    slash(c,x,y,0,(shutter?85:30+26*a)*k,5*k,colors[0]);
+    slash(c,x,y,PI/2,42*k,6*k,colors[1]);
   }
 
   function laneEffects(c,s,l){
-    const {target:x,colors,k,hit,grade,dodge,trap,r,t}=s;
-    const y=lanes[l],dir=l?1:-1,col=colors[l],age=hit[l];
+    const {colors,k,hit,grade,dodge,trap,r,t,vertical}=s;
+    const x=s.hitX[l],y=s.hitY[l],dir=l?1:-1,col=colors[l],age=hit[l];
     if(age<.25){
       const a=(1-age*4)**2;
-      c.fillStyle=col;c.globalAlpha=.42*a;c.fillRect(0,y-10*k,x,20*k);
-      c.globalAlpha=.88*a;c.fillRect(0,y-4*k,x,8*k);
-      c.fillRect(0,y+dir*65*k-k,x,2*k);
-      c.fillStyle=white;c.globalAlpha=a;c.fillRect(0,y-1.7*k,x,3.4*k);
-      c.globalAlpha=.24*a;c.fillRect(x,y-k,210*k,2*k);
+      c.fillStyle=col;c.globalAlpha=.42*a;
+      if(vertical){
+        c.fillRect(x-10*k,y,20*k,900-y);
+        c.globalAlpha=.88*a;c.fillRect(x-4*k,y,8*k,900-y);
+        c.fillRect(x+dir*66*k-k,y,2*k,900-y);
+        c.fillStyle=white;c.globalAlpha=a;c.fillRect(x-1.7*k,y,3.4*k,900-y);
+        c.globalAlpha=.24*a;c.fillRect(x-k,y-180*k,2*k,180*k);
+      }else{
+        c.fillRect(0,y-10*k,x,20*k);
+        c.globalAlpha=.88*a;c.fillRect(0,y-4*k,x,8*k);
+        c.fillRect(0,y+dir*65*k-k,x,2*k);
+        c.fillStyle=white;c.globalAlpha=a;c.fillRect(0,y-1.7*k,x,3.4*k);
+        c.globalAlpha=.24*a;c.fillRect(x,y-k,210*k,2*k);
+      }
     }
     if(age<.26){
       const p=age/.26,a=1-p,perfect=grade[l]===0;
@@ -272,7 +317,7 @@
     if(dodge[l]<.24){
       const p=dodge[l]/.24,radius=(44+32*p)*k;
       Targets.glow(c,x,y,(46+34*p)*k,3,(1-p)*.52);
-      const angle=dir*(1.15+1.45*p);
+      const angle=vertical?(dir>0?0:PI):dir*(1.15+1.45*p);
       c.globalAlpha=1-p;
       circle(c,x,y,radius,inks[0],6*k,angle-1.4,angle+1.4);
       circle(c,x,y,radius+3*k,white,2*k,angle-.9,angle+.9);
@@ -280,7 +325,9 @@
     if(trap[l]<.36){
       const p=trap[l]/.36,a=1-p;
       Targets.glow(c,x,y,(72+48*p)*k,4,.65*a);
-      c.globalAlpha=a;c.fillStyle=inks[3];c.fillRect(0,y-65*k,8*k,130*k);
+      c.globalAlpha=a;c.fillStyle=inks[3];
+      if(vertical)c.fillRect(x-65*k,900-8*k,130*k,8*k);
+      else c.fillRect(0,y-65*k,8*k,130*k);
       c.beginPath();
       for(let i=-1;i<=1;i+=2){
         const d=i*k;
@@ -294,26 +341,30 @@
       c.globalAlpha=.9;c.lineWidth=2*k;c.strokeStyle=white;c.beginPath();
       for(let j=0;j<8;j++){
         const p=(t*3+j/8)%1,dx=(22+p*84)*k,dy=(24+p*(26+j*6))*(j%2?1:-1)*k;
-        c.moveTo(x-dx,y+dy);c.lineTo(x-dx+11*k,y+dy*.84);
+        if(vertical){c.moveTo(x+dy,y+dx);c.lineTo(x+dy*.84,y+dx-11*k);}
+        else{c.moveTo(x-dx,y+dy);c.lineTo(x-dx+11*k,y+dy*.84);}
       }
       c.stroke();
     }
   }
 
   function effects(c,s){
-    const {r,t,w,target,px,k,sync,mash}=s;
+    const {r,t,w,target,px,k,sync,mash,vertical,hitLine,hitX,hitY}=s;
     c.globalCompositeOperation='lighter';
-    const limit=t+(w+60-target)/px;
+    const limit=t+(vertical?hitLine+60:w+60-target)/px;
     for(let i=r.first;i<r.notes.length;i++){
       const n=r.notes[i];
       if(n.time>limit)break;
       if(n.done||n.held)continue;
-      const x=target+(n.time-t)*px;
-      Targets.glow(c,x,lanes[n.lane],(n.hazard?50:46)*k,n.hazard?4:n.lane,n.hazard?.34:.24);
+      const d=(n.time-t)*px,x=vertical?hitX[n.lane]:target+d,y=vertical?hitLine-d:hitY[n.lane];
+      Targets.glow(c,x,y,(n.hazard?50:46)*k,n.hazard?4:n.lane,n.hazard?.34:.24);
     }
     for(let l=0;l<2;l++){
       const n=r.holds[l];
-      if(n)Targets.glow(c,target+(n.time+n.duration-t)*px,lanes[l],40*k,l,.5);
+      if(n){
+        const d=(n.time+n.duration-t)*px;
+        if(!vertical||hitLine-d>=-30)Targets.glow(c,vertical?hitX[l]:target+d,vertical?hitLine-d:hitY[l],40*k,l,.5);
+      }
       laneEffects(c,s,l);
     }
     if(sync<.24)bridge(c,s);
@@ -321,24 +372,24 @@
       const a=1-(t-mash.last)/.2;
       for(let j=0;j<8;j++){
         const angle=j*PI/4+t*2;
-        Targets.glow(c,w/2+180*k*cos(angle),mid+180*k*sin(angle),64*k,j%2,.5*a);
+        Targets.glow(c,w/2+180*k*cos(angle),s.mashY+180*k*sin(angle),64*k,j%2,.5*a);
       }
     }
     fragments(c,s);
     const f=r.flash,age=t-f?.t;
     if(!mash&&age>=0&&age<.5&&(f.hazard||f.dual||f.grade===0))
-      Targets.glow(c,w/2,200,96*k,f.hazard?4:f.dual?2:3,.26*(1-2*age));
+      Targets.glow(c,w/2,s.judgeY-13,96*k,f.hazard?4:f.dual?2:3,.26*(1-2*age));
     c.globalCompositeOperation='source-over';c.globalAlpha=1;
   }
   function sights(c,s){
-    const {r,t,k,colors,pressed,target,reduced,hit,jam}=s;
+    const {r,t,k,colors,pressed,reduced,hit,jam}=s;
     const mechanical=!r.rec&&!reduced;
     for(let l=0;l<2;l++){
       const flash=mechanical&&hit[l]<.075,miss=mechanical&&jam[l]<.35;
       const active=pressed[l].size||r.holds[l]||t-r.strikes[l]<.065||flash;
       const trap=s.trap[l]<.35;
       const col=trap?inks[3]:miss?'#878993':colors[l],radius=ringRadius(s,l);
-      c.save();c.translate(target,lanes[l]);c.scale(k,k);
+      c.save();c.translate(s.hitX[l],s.hitY[l]);c.scale(k,k);
       if(miss)c.translate((trap?5.5:3.5)*sin(86*jam[l])*Math.exp(-10*jam[l]),0);
       if(mechanical)impact(c,s,l);
       c.beginPath();c.arc(0,0,radius,0,tau);
@@ -362,7 +413,7 @@
     if(!f||f.grade==='MASH')return;
     const age=t-f.t;
     if(age<0||age>.5)return;
-    c.save();c.translate(w/2,213);
+    c.save();c.translate(w/2,s.judgeY);
     const pop=f.grade===0||f.hazard ? .19 : .09;
     const size=k*(reduced?1:1+pop*Math.exp(-age*17));
     c.scale(size,size);c.globalAlpha=Math.min(1,(.5-age)*8);
@@ -395,9 +446,22 @@
     s.offset=off;
     s.r=r;s.t=t;s.song=song;s.reduced=reduced;s.preview=preview;
     s.colors=state.colors;s.pressed=state.pressed;
-    s.w=w;s.target=w*.181;s.k=Math.min(1,w/1210);
-    const travel=!song.stars||song.stars<=2?2.05:song.stars===3?1.78:song.stars===4?1.56:1.42;
-    s.px=(w-s.target)*speed/travel;
+    const vertical=!!state.vertical;
+    s.w=w;s.vertical=vertical;
+    if(vertical){
+      s.k=Math.min(1,w/520);s.hitLine=690;
+      const gap=96*s.k;
+      s.target=s.hitLine;s.hitX=[w/2-gap,w/2+gap];s.hitY=[s.hitLine,s.hitLine];
+      s.mashY=370;s.judgeY=235;
+      const travel=!song.stars||song.stars<=2?1.65:song.stars===3?1.44:song.stars===4?1.28:1.16;
+      s.px=s.hitLine*speed/travel;
+    }else{
+      s.target=w*.181;s.k=Math.min(1,w/1210);
+      s.hitLine=s.target;s.hitX=[s.target,s.target];s.hitY=lanes;
+      s.mashY=mid;s.judgeY=213;
+      const travel=!song.stars||song.stars<=2?2.05:song.stars===3?1.78:song.stars===4?1.56:1.42;
+      s.px=(w-s.target)*speed/travel;
+    }
     s.beat=reduced&&!r?0:beat;
     s.pulse=!reduced&&(r||preview)?envelope(song,t,beat):0;
     s.fever=!!r&&t<r.feverEnd;
@@ -415,18 +479,23 @@
         if(f.burst)Targets.mash(c,s,null,f);
         if(f.pourEnd&&!reduced)Targets.ripple(c,s,f);
       }
-      for(let l=0;l<2;l++)if(r.holds[l])Targets.pour(c,s,r.holds[l],s.target,lanes[l],s.colors[l]);
+      for(let l=0;l<2;l++)if(r.holds[l])Targets.pour(c,s,r.holds[l],s.hitX[l],s.hitY[l],s.colors[l]);
     }
     sights(c,s);
     if(!r.rec&&!reduced)effects(c,s);
     if(s.mash)Targets.mash(c,s,s.mash);
     else if(s.next){
       c.fillStyle=white;c.textAlign='center';c.font='bold 18px Arial';
-      c.fillText('MASH',s.target+(s.next.time-t)*s.px,mid+6);
+      const d=(s.next.time-t)*s.px;
+      c.fillText('MASH',vertical?w/2:s.target+d,vertical?s.hitLine-d:mid+6);
     }
     Targets.notes(c,s);
     if(!s.mash)judgement(c,s);
     c.restore();
   }
-  window.Stage={draw,strike,laneAt:y=>split===null?null:+(y>=split)};
+  function laneAt(y,x){
+    if(split===null)return null;
+    return s.vertical&&x!=null?+(x>=viewWidth/2):+(y>=split);
+  }
+  window.Stage={draw,strike,laneAt};
 })();

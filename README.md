@@ -14,49 +14,45 @@
 
 ## 内置曲目
 
-10 首全长原曲共约 32 分 50 秒，包含 8,888 个音符和 154 个障碍。双轨谱面从《微光碎拍》Lv.3 到《极繁暴走》Lv.10，每秒平均音符数从 2.39 逐曲升到 6.82，默认流速随星级提高。
+10 首全长原曲共约 47 分 10 秒，包含 12,479 个音符和 156 个障碍。6 首钢琴独奏与 4 首管弦乐录音按难度排列，从《月光 · 德彪西》Lv.3 到《冬风》Lv.10，每秒平均音符数从 1.95 逐曲升到 6.73，默认流速随星级提高。
 
 点击「试听」从头播放，再点一次可取消加载或停止播放。切歌会停止试听。浏览器按需解码，最多缓存 3 首内置曲，本地导入的曲目单独保留。
 
 | 序号 | 曲名 | 原名 | 难度 | 时长 | BPM | 音符 | 障碍 | 舞台 |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
-| 01 | 微光碎拍 | Simple Things | ★ 简单 Lv.3 | 03:20 | 122 | 480 | 7 | V60 手冲 |
-| 02 | 跃升律动 | Elevate | ★ 简单 Lv.4 | 02:41 | 174 | 455 | 9 | 双臂天平 |
-| 03 | 深海掌控 | Control | ★★ 轻快 Lv.5 | 03:26 | 128 | 693 | 12 | PG1353D 双轴 |
-| 04 | 黑钻碎拍 | Black Diamond | ★★ 轻快 Lv.6 | 03:21 | 143 | 750 | 13 | PG1353D 双轴 |
-| 05 | 释压电音 | Just Release Me | ★★★ 普通 Lv.6 | 03:54 | 120 | 980 | 16 | 双臂天平 |
-| 06 | 液态烈焰 | Liquid Flame | ★★★ 普通 Lv.7 | 03:42 | 125 | 1045 | 17 | V60 手冲 |
-| 07 | 霓虹超频 | Action Synth | ★★★★ 困难 Lv.8 | 02:44 | 140 | 837 | 16 | PG1353D 双轴 |
-| 08 | 第九深渊 | The 9th Circle | ★★★★ 困难 Lv.9 | 02:50 | 180 | 978 | 20 | PG1353D 双轴 |
-| 09 | 赛博指套 | Music To Wear Fingerless Gloves To | ★★★★★ 魔王 Lv.9+ | 03:43 | 140 | 1415 | 21 | 9 BAR 压力表 |
-| 10 | 极繁暴走 | Maximalism | ★★★★★ 魔王 Lv.10 | 03:04 | 180 | 1255 | 23 | 9 BAR 压力表 |
+| 01 | 月光 · 德彪西 | Clair de Lune | ★ 简单 Lv.3 | 05:04 | 66 | 593 | 8 | V60 手冲 |
+| 02 | 夜曲 Op.9-2 | Nocturne Op. 9 No. 2 | ★ 简单 Lv.4 | 04:36 | 72 | 650 | 10 | 双臂天平 |
+| 03 | 爱之梦 No.3 | Liebestraum No. 3 | ★★ 轻快 Lv.5 | 04:39 | 84 | 797 | 12 | V60 手冲 |
+| 04 | 山魔王的宫殿 | In the Hall of the Mountain King | ★★ 轻快 Lv.6 | 02:34 | 138 | 516 | 12 | 双臂天平 |
+| 05 | 四季 · 冬 | Four Seasons: Winter I | ★★★ 普通 Lv.6 | 03:17 | 120 | 771 | 14 | PG1353D 双轴 |
+| 06 | 费加罗的婚礼 | Marriage of Figaro | ★★★ 普通 Lv.7 | 04:01 | 144 | 1072 | 16 | 双臂天平 |
+| 07 | 第40号交响曲 | Symphony No. 40 IV | ★★★★ 困难 Lv.8 | 04:44 | 136 | 1438 | 18 | PG1353D 双轴 |
+| 08 | 钟 | La Campanella | ★★★★ 困难 Lv.9 | 06:12 | 108 | 2084 | 20 | PG1353D 双轴 |
+| 09 | 月光 · 第三乐章 | Moonlight Sonata III | ★★★★★ 魔王 Lv.9+ | 08:13 | 164 | 3036 | 24 | 9 BAR 压力表 |
+| 10 | 冬风 | Étude Op. 25-11 'Winter Wind' | ★★★★★ 魔王 Lv.10 | 03:46 | 152 | 1522 | 22 | 9 BAR 压力表 |
 
-时长与游戏一致，显示到整秒。表中列出谱面使用的精确 BPM，选歌页和舞台显示四舍五入后的整数。
+时长与游戏一致，显示到整秒。表中列出名义参考 BPM（谱面按真实演奏声学起音毫秒锁定），选歌页和舞台显示该参考值。
 
 ## 音乐来源与商用署名
 
-随游戏分发的全长音频已统一响度、柔限幅并编码为 44.1 kHz 立体声 MP3。游戏另配中文标题和双轨谱面。分发时请保留下列曲名、作者、来源、许可链接及处理说明。
+下列曲目的原作已进入公有领域。各录音的来源、署名和许可或公有领域标记见表。游戏对每首录音分别设置固定增益，经柔限幅后编码为 44.1 kHz 立体声 MP3。再分发时请保留署名、来源、许可链接与修改说明。
 
-| 原曲 | 作者 | 官方来源 | 许可 |
-| --- | --- | --- | --- |
-| Simple Things | Sappheiros | [SoundCloud](https://soundcloud.com/sappheirosmusic/simple-things) | [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/) |
-| Elevate | Fupi | [OpenGameArt](https://opengameart.org/content/elevate-instrument-tracks) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| Control | Of Far Different Nature | [OpenGameArt](https://opengameart.org/content/escape-album-14-tracks-deep-massive) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| Black Diamond | Joth | [OpenGameArt](https://opengameart.org/content/black-diamond) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| Just Release Me | Punch Deck | [SoundCloud](https://soundcloud.com/punch-deck/just-release-me) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
-| Liquid Flame | glitchart（混音）、Of Far Different Nature（[Liquid Flame](https://opengameart.org/content/liquid-flame)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)）、tricksntraps（[Currents](https://opengameart.org/content/t-t-free-cyberpunk-pack)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)）、Snabisch（[No Without my Dice](https://opengameart.org/content/no-without-my-dice)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）、PetterTheSturgeon（[Digital slash](https://opengameart.org/content/digital-slash)，[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)）、DavidKBD（[Cosmic Pack 05 - Stellar Confrontation variation 5](https://davidkbd.itch.io/cosmic-journey-space-themed-music-pack)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)） | [OpenGameArt](https://opengameart.org/content/liquid-flame-of-far-different-nature-tricksntraps-snabisch-davidbkd) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| Action Synth | PetterTheSturgeon | [OpenGameArt](https://opengameart.org/content/action-synth-track) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| The 9th Circle | Joth | [OpenGameArt](https://opengameart.org/content/the-9th-circle) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| Music To Wear Fingerless Gloves To | Punch Deck | [SoundCloud](https://soundcloud.com/punch-deck/music-to-wear-fingerless-gloves-to) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
-| Maximalism | Punch Deck | [SoundCloud](https://soundcloud.com/punch-deck/maximalism) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| 原曲 | 作曲家 | 演奏者、乐团或录音来源 | 官方来源 | 录音许可或标记 |
+| --- | --- | --- | --- | --- |
+| Clair de Lune | Claude Debussy | Laurens Goedhart（2011 年录音，SoundCloud 授权存档） | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| Nocturne Op. 9 No. 2 | Frédéric Chopin | Musopen Complete Chopin Collection（上传者 `aaron@musopen.org`） | [Internet Archive](https://archive.org/details/musopen-chopin) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Liebestraum No. 3 | Franz Liszt | Martha Goldstein（1851 年 Érard 钢琴，Al Goldstein / Pandora Music 馆藏） | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Franz_Liszt_-_Liebestraum,_Ab_Major.ogg) | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |
+| In the Hall of the Mountain King | Edvard Grieg | Czech National Symphony Orchestra（Musopen Kickstarter） | [Internet Archive](https://archive.org/details/MusopenCollectionAsFlac) | [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/) |
+| Four Seasons: Winter I | Antonio Vivaldi | The United States Air Force Band（美国联邦政府雇员职务作品） | [Internet Archive](https://archive.org/details/TheFourSeasonsWinter) | Public Domain |
+| Marriage of Figaro | Wolfgang Amadeus Mozart | Czech National Symphony Orchestra（Musopen Kickstarter） | [Internet Archive](https://archive.org/details/MusopenCollectionAsFlac) | [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/) |
+| Symphony No. 40 IV | Wolfgang Amadeus Mozart | Czech National Symphony Orchestra（Musopen Kickstarter） | [Internet Archive](https://archive.org/details/MusopenCollectionAsFlac) | [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/) |
+| La Campanella | Franz Liszt | Romuald Greiss（2000 年扎布热爱乐大厅，1850 年 Budynowicz 钢琴） | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Liszt-La_Campanella-Greiss.ogg) | Public Domain |
+| Moonlight Sonata III | Ludwig van Beethoven | Paul Pitman for Musopen | [Internet Archive](https://archive.org/details/MoonlightSonata_845) | [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/) |
+| Étude Op. 25-11 'Winter Wind' | Frédéric Chopin | Edward Neeman for Musopen（Set Chopin Free，PD-author） | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Chopin_-_12_%C3%89tudes,_Op._25_-_No._11_in_A_minor_%27Winter_Wind%27_(Edward_Neeman).flac) | Public Domain |
 
-《Liquid Flame》由 [glitchart](https://opengameart.org/content/liquid-flame-of-far-different-nature-tricksntraps-snabisch-davidbkd) 混音，使用了以下作品。
-
-- Of Far Different Nature（[Liquid Flame](https://opengameart.org/content/liquid-flame)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)）
-- tricksntraps（[Currents](https://opengameart.org/content/t-t-free-cyberpunk-pack)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)）
-- Snabisch（[No Without my Dice](https://opengameart.org/content/no-without-my-dice)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）
-- PetterTheSturgeon（[Digital slash](https://opengameart.org/content/digital-slash)，[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)）
-- DavidKBD（[Cosmic Pack 05 - Stellar Confrontation variation 5](https://davidkbd.itch.io/cosmic-journey-space-themed-music-pack)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）
+- **03《爱之梦 No.3》**　原录音见表中 Wikimedia Commons 链接。游戏版裁去片头 3.7 秒纯静音，应用固定增益、柔限幅并编码为 44.1 kHz 立体声 MP3。依据 CC BY-SA 2.0 第 4(b) 条，衍生文件 `assets/audio/03-liebestraum-no3.mp3` 沿用 [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) 发布。本声明仅适用于该音频文件。游戏本体代码、谱面及其他 9 首曲目各自独立。
+- **08《钟》**　Romuald Greiss 将录音置于公有领域（PD-author），Wikimedia VRT 授权票号 `#2007072210009728`。
+- **09《月光 · 第三乐章》**　Internet Archive 的 `MoonlightSonata_845` 标记为 Public Domain Mark 1.0。[Wikimedia Commons 的同曲录音](https://commons.wikimedia.org/wiki/File:Moonlight_Sonata_Presto.ogg)也记录了公有领域声明，VRT 授权票号 `#2008012110017088`。
 
 ## 连接 Linea（USB / 蓝牙双模）
 

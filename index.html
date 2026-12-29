@@ -5,36 +5,36 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LEBREW · LINEA RHYTHM</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2308090B'/%3E%3Cpath fill='white' d='M7 6h6v14h12v6H7z'/%3E%3Ccircle cx='22' cy='11' r='5' fill='%238B65FF'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=20261228-ost2">
-<script defer src="protocol.js?v=20261228-ost2"></script>
-<script defer src="songs.js?v=20261228-ost2"></script>
-<script defer src="audio.js?v=20261228-ost2"></script>
-<script defer src="covers.js?v=20261228-ost2"></script>
-<script defer src="hero.js?v=20261228-ost2"></script>
-<script defer src="world.js?v=20261228-ost2"></script>
-<script defer src="targets.js?v=20261228-ost2"></script>
-<script defer src="stage.js?v=20261228-ost2"></script>
-<script defer src="game.js?v=20261228-ost2"></script>
-<script defer blocking="render" src="intro.js?v=20261228-ost2"></script>
+<link rel="stylesheet" href="style.css?v=20261229-classical1">
+<script defer src="protocol.js?v=20261229-classical1"></script>
+<script defer src="songs.js?v=20261229-classical1"></script>
+<script defer src="audio.js?v=20261229-classical1"></script>
+<script defer src="covers.js?v=20261229-classical1"></script>
+<script defer src="hero.js?v=20261229-classical1"></script>
+<script defer src="world.js?v=20261229-classical1"></script>
+<script defer src="targets.js?v=20261229-classical1"></script>
+<script defer src="stage.js?v=20261229-classical1"></script>
+<script defer src="game.js?v=20261229-classical1"></script>
+<script defer blocking="render" src="intro.js?v=20261229-classical1"></script>
 </head>
 <body>
 <div id="intro" hidden aria-hidden="true">
   <div class="splash">
     <div class="brand">
       <svg viewBox="0 0 165 26"><use href="#wordmark"/></svg>
-      <span><img class="linea-logo" src="assets/linea-logo-white.png?v=20261228-ost2" alt="LINEA" draggable="false"><i></i></span>
+      <span><img class="linea-logo" src="assets/linea-logo-white.png?v=20261229-classical1" alt="LINEA" draggable="false"><i></i></span>
       <div class="scan"></div>
       <div class="sweep"></div>
     </div>
   </div>
   <small>按任意键跳过</small>
 </div>
-<img id="switch3d" src="assets/linea-switch-3d.png?v=20261228-ost2" hidden alt="">
+<img id="switch3d" src="assets/linea-switch-3d.png?v=20261229-classical1" hidden alt="">
 <canvas id="lanes" aria-label="上轨紫色菱形，下轨琥珀色胶囊"></canvas>
 <main id="lobby">
   <header>
     <h1><svg viewBox="0 0 165 26" role="img" aria-label="LEBREW"><path id="wordmark" fill="currentColor" fill-rule="evenodd" d="M0 0h7.6v20h13v6H0z M24 0h21v5.6H31.5v4.6H44v5.5H31.5v4.7H45V26H24z M49 0h14.5C75 0 75 10.5 69 12.5C76.7 14.8 75 26 64 26H49zM56.5 5.2v5.2h5.7c4 0 4-5.2 0-5.2zM56.5 15.3v5.4h6.2c4.7 0 4.7-5.4 0-5.4z M77 0h14c11 0 13 13 4.7 16.7L103 26h-9l-6.3-8.1h-3.1V26H77zM84.6 5.6v6.7h5.7c4.5 0 4.5-6.7 0-6.7z M106 0h21v5.6h-13.5v4.6H126v5.5h-12.5v4.7H127V26h-21z M129 0h7.5l3.6 16L144 0h7l3.9 16 3.4-16h6.7l-6.7 26h-7L147 11.3 143 26h-7.3z"/></svg>
-      <span><img class="linea-logo" src="assets/linea-logo-white.png?v=20261228-ost2" alt="LINEA" draggable="false"><i></i></span>
+      <span><img class="linea-logo" src="assets/linea-logo-white.png?v=20261229-classical1" alt="LINEA" draggable="false"><i></i></span>
     </h1>
     <div class="volume">
       <button id="mute" aria-label="音乐静音" title="音乐静音" data-icon="sound"></button>
@@ -46,12 +46,12 @@
   <div class="deck">
     <section class="current" aria-label="当前曲目">
       <div id="hero" aria-label="LEBREW Linea 原色 150 目喷砂银铝外观">
-        <img class="step-layer step-base" src="assets/linea-step-base.png?v=20261228-ost2" alt="" draggable="false">
-        <img class="step-layer step-cap" id="cap0" src="assets/linea-step-k1.png?v=20261228-ost2" alt="" draggable="false">
-        <img class="step-layer step-cap" id="cap1" src="assets/linea-step-k2.png?v=20261228-ost2" alt="" draggable="false">
+        <img class="step-layer step-base" src="assets/linea-step-base.png?v=20261229-classical1" alt="" draggable="false">
+        <img class="step-layer step-cap" id="cap0" src="assets/linea-step-k1.png?v=20261229-classical1" alt="" draggable="false">
+        <img class="step-layer step-cap" id="cap1" src="assets/linea-step-k2.png?v=20261229-classical1" alt="" draggable="false">
         <div class="display">
           <div class="oled-top">
-            <img class="linea-oled-logo" src="assets/linea-logo-white.png?v=20261228-ost2" alt="LINEA" draggable="false">
+            <img class="linea-oled-logo" src="assets/linea-logo-white.png?v=20261229-classical1" alt="LINEA" draggable="false">
             <div class="oled-rate"><b id="tempo"></b><small id="unit">BPM</small></div>
           </div>
           <canvas id="flow" aria-hidden="true"></canvas>
